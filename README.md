@@ -53,12 +53,13 @@ Or open `RiftRush.sln` in Visual Studio 2022, choose **Release | x64**, and pres
 | Reality Shift (costs 20 energy) | `E` or `Q` |
 | Phase Dash (0.26 s burst, brief invulnerability, 1.65 s cooldown) | `Left Shift` / `Right Shift` |
 | Pause / resume | `Esc` or `P` (in-run) |
-| Restart run | `R` (pause menu) or `Enter` / `Space` / `R` on Game Over |
-| Back / return to Main Menu | `Esc` |
+| Instant restart | `R` while playing or paused |
+| Restart / Main Menu on Game Over | `Enter` / `Space` / `R` restarts; `Esc` returns to the Main Menu |
+| Back / return to Main Menu | `Esc` on sub-screens; `M` on the pause overlay |
 | Toggle fullscreen | `F11` or `Alt+Enter` |
 | Menus | Mouse, or `W`/`S` + `Enter` on the Main Menu |
 
-In-run `Esc` opens the pause overlay; `Esc` again resumes. On Game Over, `Esc` returns to the Main Menu.
+In-run `Esc` opens the pause overlay; `Esc` or `P` again resumes. `R` restarts the run immediately (also from the pause overlay), and `M` on the pause overlay goes to the Main Menu. On Game Over, `Esc` returns to the Main Menu.
 
 Full details, including mouse interactions on every screen, are in [`docs/CONTROLS.md`](docs/CONTROLS.md).
 
@@ -101,7 +102,7 @@ Power-up orbs are injected at a steady cadence by the generator, are color-coded
 - **Validator + fairness solver**: every pattern is checked at load (spacing, tails, clean lanes, forced-wave rules, Shadow Prism placement, dimension masks), and the self-test additionally verifies generated runs are passable in **both dimensions** at maximum boost speed.
 
 ### Progression (saved to disk)
-- **Save file**: `%APPDATA%\RiftRush\save.dat` (plain `key=value` text, written atomically with a `.bak` backup; a corrupt primary is recovered from the backup automatically). Use `--save-dir PATH` to test against an alternate profile folder.
+- **Save file**: `%APPDATA%\RiftRush\save.dat` (plain `key=value` text, written to a temp file and renamed into place with a `.bak` backup; a corrupt primary is recovered from the backup automatically). Use `--save-dir PATH` to test against an alternate profile folder.
 - **Persistent**: coins wallet + lifetime coins, best score and best distance, top-5 high-score table (score, distance, coins, runner, date), career totals, all settings, missions and achievements.
 - **4 runners** (cosmetic silhouettes with distinct palettes/accessories; identical gameplay): **NOVA** (free), **VOLT** (150 coins), **WRAITH** (350), **EMBER** (600). Unlocking selects the runner immediately.
 - **Daily missions**: three distinct missions per local calendar day, chosen deterministically from 8 templates (coins, near misses, shifts, prisms, distance, power-ups, score, combo). Progress accumulates across runs; completion pays a coin reward that must be claimed on the Missions screen; unclaimed rewards stay available all day and missions refresh when the date changes. Saving the date as `YYYYMMDD` drives the refresh.
@@ -218,5 +219,3 @@ Short guides for adding patterns, characters, power-ups, environments, missions,
 - Game design, code and documentation: original work for this project.
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for details.
-#   R i f t R U S H  
- 

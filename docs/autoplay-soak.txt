@@ -1,0 +1,22 @@
+[AUTOPLAY] PROGRESS wall=5.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=57.4 minFps=31.0
+[AUTOPLAY] PROGRESS wall=10.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=58.7 minFps=31.0
+[AUTOPLAY] PROGRESS wall=15.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=59.1 minFps=31.0
+[AUTOPLAY] PROGRESS wall=20.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=59.4 minFps=31.0
+[AUTOPLAY] PROGRESS wall=25.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=59.5 minFps=31.0
+[AUTOPLAY] PROGRESS wall=30.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=59.6 minFps=31.0
+[AUTOPLAY] PROGRESS wall=35.0s runs=0 deaths=0 coins=0 nearMisses=0 shifts=0 prisms=0 powerups=0 totalDist=0m longest=0m bestScore=0 maxCombo=0 envs=1/4 avgFps=59.6 minFps=31.0
+[DEATH] type=0 lane=1 x=303.9 dim=2 playerLane=1 px=274.0 h=0.0 vy=0 grounded=1 sliding=1 dashing=0 dashCd=0.00 shiftDim=1 t=34.96 dist=1419 speed=1136
+[AUTOPLAY] run 1 ended: score=13754 dist=1419m time=35.0s coins=108 nearMisses=24 maxCombo=23 shifts=7 prisms=12 powerups=8
+[AUTOPLAY] PROGRESS wall=41.1s runs=1 deaths=1 coins=108 nearMisses=24 shifts=7 prisms=12 powerups=8 totalDist=1419m longest=1419m bestScore=13754 maxCombo=23 envs=1/4 avgFps=59.7 minFps=31.0
+[AUTOPLAY] PROGRESS wall=46.1s runs=1 deaths=1 coins=108 nearMisses=24 shifts=7 prisms=12 powerups=8 totalDist=1419m longest=1419m bestScore=13754 maxCombo=23 envs=1/4 avgFps=59.7 minFps=31.0
+[AUTOPLAY] PROGRESS wall=51.1s runs=1 deaths=1 coins=108 nearMisses=24 shifts=7 prisms=12 powerups=8 totalDist=1419m longest=1419m bestScore=13754 maxCombo=23 envs=1/4 avgFps=59.7 minFps=31.0
+[AUTOPLAY] PROGRESS wall=56.2s runs=1 deaths=1 coins=108 nearMisses=24 shifts=7 prisms=12 powerups=8 totalDist=1419m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[AUTOPLAY] PROGRESS wall=61.2s runs=1 deaths=1 coins=108 nearMisses=24 shifts=7 prisms=12 powerups=8 totalDist=1419m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[DEATH] type=0 lane=0 x=209.2 dim=1 playerLane=0 px=238.0 h=32.1 vy=-1150 grounded=0 sliding=0 dashing=0 dashCd=0.00 shiftDim=0 t=24.81 dist=898 speed=923
+[AUTOPLAY] run 2 ended: score=7142 dist=898m time=24.8s coins=65 nearMisses=13 maxCombo=11 shifts=4 prisms=18 powerups=5
+[AUTOPLAY] PROGRESS wall=67.3s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[AUTOPLAY] PROGRESS wall=72.3s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[AUTOPLAY] PROGRESS wall=77.3s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[AUTOPLAY] PROGRESS wall=82.3s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.8 minFps=31.0
+[AUTOPLAY] PROGRESS wall=87.3s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=2/4 avgFps=59.9 minFps=31.0
+[AUTOPLAY] SUMMARY wall=90.0s runs=2 deaths=2 coins=173 nearMisses=37 shifts=11 prisms=30 powerups=13 totalDist=2316m longest=1419m bestScore=13754 maxCombo=23 envs=3/4 avgFps=59.9 minFps=31.0

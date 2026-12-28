@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Core">
+      <UniqueIdentifier>{6A0C2E10-1111-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Gameplay">
+      <UniqueIdentifier>{6A0C2E10-2222-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{6A0C2E10-3333-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems">
+      <UniqueIdentifier>{6A0C2E10-4444-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests">
+      <UniqueIdentifier>{6A0C2E10-5555-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Headers">
+      <UniqueIdentifier>{6A0C2E10-6666-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{6A0C2E10-7777-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Docs">
+      <UniqueIdentifier>{6A0C2E10-8888-4C8E-9A51-2F6B5C0D9A11}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="src\Game.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="src\GameRun.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\GameQa.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="src\Player.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\Obstacle.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\Pickup.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\PowerUp.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\RealityShift.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\CollisionSystem.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\WorldGenerator.cpp"><Filter>Gameplay</Filter></ClCompile>
+    <ClCompile Include="src\UIManagerCore.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="src\UIManagerMenus.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="src\UIManagerPanels.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="src\UIManagerOverlays.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="src\Background.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\AssetManager.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\AudioManager.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\SaveSystem.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\ParticleSystem.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\CharacterArt.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\Utils.cpp"><Filter>Systems</Filter></ClCompile>
+    <ClCompile Include="src\SelfTest.cpp"><Filter>Tests</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\AssetManager.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\AudioManager.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Background.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\CharacterArt.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\CollisionSystem.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Constants.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Game.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Obstacle.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\ParticleSystem.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Pickup.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Player.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\PowerUp.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\RealityShift.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\SaveSystem.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\SelfTest.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Types.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\UIManager.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\Utils.h"><Filter>Headers</Filter></ClInclude>
+    <ClInclude Include="src\WorldGenerator.h"><Filter>Headers</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="assets\**\*"><Filter>Assets</Filter></None>
+    <None Include="docs\**\*"><Filter>Docs</Filter></None>
+    <None Include="README.md"><Filter>Docs</Filter></None>
+    <None Include="scripts\**\*"><Filter>Assets</Filter></None>
+  </ItemGroup>
+</Project>

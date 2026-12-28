@@ -1,0 +1,179 @@
+
+-- Pattern invariants --
+  [PASS] all 22 hand-authored patterns pass validation
+  [PASS] library contains at least 20 authored patterns (22)
+  [PASS] all four difficulty tiers are populated (4/6/7/5)
+  [PASS] forced-action challenge patterns exist (3)
+  [PASS] pacing breathers and Shadow Prism routes exist
+  [PASS] obstacle dimension masks use only valid bits
+  [PASS] difficulty thresholds map to tiers 0..3
+  [PASS] validator rejects blocked waves / tight spacing / short tails
+
+-- Procedural generation fairness --
+  [PASS] opening lead-in always exists before the first hazard
+  [PASS] first obstacle/pickup enters from the right edge (min x 1392 px at 1534 px/s)
+  [PASS] all spawned objects stay inside valid bounds/masks and pools stay bounded
+  [PASS] every generated run is passable in BOTH dimensions at max boost speed (96/96 runs, normal 96, shadow 96, 5371 chunks)
+  [PASS] on-screen pools stay small (peak obstacles 28, pickups 61)
+  [PASS] generator is deterministic for a fixed seed
+  [PASS] different seeds produce different streams
+  [PASS] power-ups are injected at a steady cadence (12 in 60 s at 700 px/s)
+
+-- Save system persistence --
+  [PASS] missing save file produces a clean default profile
+  [PASS] daily missions are seeded on first load
+  [PASS] the three daily missions are distinct
+  [PASS] save() writes without error
+  [PASS] save.dat exists at the expected path
+  [PASS] profile + unlocks round-trip
+  [PASS] career totals round-trip
+  [PASS] high score table round-trips
+  [PASS] settings round-trip
+  [PASS] mission state round-trips
+  [PASS] achievement state round-trips
+  [PASS] second save succeeds and keeps a backup
+  [PASS] save.dat.bak exists after the second save
+WARNING: SAVE: primary save unreadable, recovered backup
+  [PASS] corrupt primary file recovers from the .bak backup
+  [PASS] saving after recovery succeeds
+  [PASS] recovered profile accepts new saves
+  [PASS] save() creates missing directories
+
+-- Progression rules --
+  [PASS] missions are deterministic for a date
+  [PASS] missions initialise goal/reward from their templates
+  [PASS] a new date refreshes missions
+  [PASS] consecutive days get fresh mission sets
+  [PASS] recordRun advances cumulative and best-value missions
+  [PASS] coins and run counters accumulate
+  [PASS] missions clamp at their goal and keep the best single-run value
+  [PASS] incomplete mission cannot be claimed
+  [PASS] complete mission pays its reward
+  [PASS] reward is credited to the wallet
+  [PASS] mission cannot be claimed twice
+  [PASS] wallet unchanged by rejected claim
+  [PASS] recordRun refreshes stale missions before applying progress
+  [PASS] only the new run's coins count toward a refreshed coin mission
+  [PASS] no stale progress leaks into refreshed missions
+  [PASS] eight single-run achievements unlock together (8 new)
+  [PASS] 3,000 m marathon and full roster remain locked
+  [PASS] achievement progress tracks bests
+  [PASS] achievements are not awarded twice
+  [PASS] cannot unlock VOLT without coins
+  [PASS] failed unlock changes nothing
+  [PASS] unlocking VOLT deducts 150 coins and selects him
+  [PASS] unlocking WRAITH deducts 350 coins
+  [PASS] unlocking EMBER deducts 600 coins
+  [PASS] unlocking the full roster awards FULL ROSTER
+  [PASS] re-unlocking an owned character is free
+  [PASS] best score and run count track every run
+  [PASS] top-5 table is sorted and keeps the highest scores
+  [PASS] high score entries store distance, coins, character and date
+  [PASS] high score runs still credit coins
+  [PASS] environment unlocks follow the 0/350/1100/2200 m thresholds
+  [PASS] recordRun updates unlocked environment count
+
+-- Power-ups --
+  [PASS] power-up manager starts empty
+  [PASS] Magnet lasts 8 s
+  [PASS] Speed Boost multiplies scroll speed by 1.30
+  [PASS] Score Multiplier doubles points
+  [PASS] Shield registers as active with a full badge ring
+  [PASS] timers tick down
+  [PASS] speed boost (5.5 s) expires before magnet
+  [PASS] magnet expires after 8 s
+  [PASS] score multiplier lasts 10 s
+  [PASS] score multiplier expires
+  [PASS] shield does not expire on a timer
+  [PASS] shield absorbs exactly one hit
+  [PASS] shield cannot absorb a second hit
+  [PASS] Energy Recharge is instantaneous (no timer)
+  [PASS] re-collecting a timed power-up does not exceed its duration
+  [PASS] exactly five power-up types exist
+
+-- Reality Shift --
+  [PASS] shift starts in Normal with full energy and ready
+  [PASS] commitShift flips dimension instantly
+  [PASS] shift costs 20 energy
+  [PASS] cooldown blocks the next shift
+  [PASS] blend animates from the previous dimension
+  [PASS] shift transition finishes in ~0.33 s with full kick
+  [PASS] shift is ready again after cooldown
+  [PASS] energy regenerates at 6/s after the short delay
+  [PASS] five shifts alternate dimensions and land in Shadow
+  [PASS] shift is refused without 20 energy
+  [PASS] energy keeps regenerating over time
+  [PASS] denied flash triggers for UI feedback
+  [PASS] denied flash decays
+  [PASS] energy is clamped at 100
+  [PASS] shifting back animates smoothly from the current blend
+  [PASS] blend returns fully to Normal
+
+-- Collision helpers --
+  [PASS] overlapping rectangles detected
+  [PASS] touching edges are not overlapping
+  [PASS] standing player overlaps a LowBarrier hitbox
+  [PASS] jumping 100 px clears a LowBarrier
+  [PASS] jumping 40 px just clears a 38 px LowBarrier
+  [PASS] standing player overlaps a LaserGate hitbox
+  [PASS] sliding player passes under a LaserGate
+  [PASS] a LaserGate outlasts the full jump apex (slide only)
+  [PASS] slide clears / standing hits HoverSentry
+  [PASS] Monolith cannot be jumped or slid under (lane change required)
+  [PASS] far-lane hitboxes are scaled down with depth
+  [PASS] circle vs rectangle is accurate
+  [PASS] circle vs circle is accurate
+  [PASS] VerticalGap reports clearance or 0 on overlap
+  [PASS] HorizontalOverlap reports overlap width
+  [PASS] visibility fades by live dimension blend
+  [PASS] pickup visibility follows the dimension
+  [PASS] obstacle specs match jump/slide/lane-change roles
+
+-- Player physics --
+  [PASS] held jump leaves the ground
+  [PASS] full jump apex is 129.3 px
+  [PASS] full jump airtime is 0.53 s
+  [PASS] player lands cleanly
+  [PASS] short tap clears a LowBarrier but is cut short (apex 43.3 px)
+  [PASS] jump pressed shortly before landing is buffered and fires once
+  [PASS] buffered jump launches upward on touchdown
+  [PASS] coyote/buffer jump works when airborne near the ground
+  [PASS] slide starts on press
+  [PASS] slide hitbox height is 34 px
+  [PASS] released slide still lasts its 0.30 s minimum (0.31 s)
+  [PASS] hitbox returns to 68 px standing height
+  [PASS] held slide extends up to 1.30 s (1.31 s)
+  [PASS] air fast-fall shortens airtime (0.23 s vs 0.53 s)
+  [PASS] holding slide on landing starts a slide
+  [PASS] lane change starts toward lane 1
+  [PASS] lane change completes in ~0.115 s (0.108 s)
+  [PASS] second lane change reaches the far lane
+  [PASS] lane movement clamps at the far lane
+  [PASS] lane movement clamps at the near lane
+  [PASS] lane changes can be re-steered mid-transition
+  [PASS] re-steered lane change settles on the near lane
+  [PASS] dash starts, moves forward and grants invulnerability
+  [PASS] dash travels ~168 px (168.0 px)
+  [PASS] dash lasts ~0.26 s (0.26 s)
+  [PASS] dash enters a 1.65 s cooldown
+  [PASS] dash cannot be re-triggered during cooldown
+  [PASS] dash returns to the runway and cools down (1.65 s)
+  [PASS] dash is usable again after cooldown
+  [PASS] dash advances the runner then settles back on its runway
+  [PASS] jumping cancels a slide
+  [PASS] hitbox scales with lane depth
+  [PASS] hitbox is centered on the runner's world X
+
+-- Content definitions --
+  [PASS] four runners with ascending coin prices (0/150/350/600)
+  [PASS] four environments with distinct names and motifs
+  [PASS] 10 achievements and 8 mission templates
+  [PASS] all five power-ups have names and descriptions
+  [PASS] formatting helpers behave
+  [PASS] today's date key is YYYYMMDD
+
+==============================================
+ SELF-TEST SUMMARY: 154 passed, 0 failed, 154 total
+==============================================
+
+Self-test result: PASS (0 failures)
