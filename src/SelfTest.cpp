@@ -19,6 +19,7 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -326,6 +327,45 @@ int RunSelfTests(bool verbose) {
             Check(powerups >= 6 && powerups <= 24, "power-ups are injected at a steady cadence (" + std::to_string(powerups) +
                                                        " in 60 s at 700 px/s)");
         }
+
+        // Guided tutorial hooks: the generator clears the runway, stops procedural spawning while the
+        // hand-authored lesson runs, and resumes with a breather once the lesson ends.
+        {
+            WorldGenerator gen;
+            gen.reset(4242u);
+            for (int f = 0; f < 180; ++f) gen.update(1.0f / 60.0f, 700.0f, 0.4f);
+            gen.beginTutorial();
+            Check(gen.tutorialMode() && gen.obstacles().empty() && gen.pickups().empty(),
+                  "beginTutorial clears the runway and enters tutorial mode");
+            gen.addTutorialObstacle(ObstacleType::LowBarrier, 1700.0f, 0, DIM_BOTH, 1);
+            gen.addTutorialObstacle(ObstacleType::LaserGate, 1700.0f, 1, DIM_BOTH, 2);
+            gen.addTutorialPickup(PickupType::Coin, 1600.0f, 0, DIM_BOTH);
+            const int chunksAtStart = gen.chunksSpawned();
+            bool onlyTagged = true;
+            for (int f = 0; f < 60; ++f) {
+                gen.update(1.0f / 60.0f, 600.0f, 0.4f);
+                for (const auto& o : gen.obstacles())
+                    if (o.tag == 0) onlyTagged = false;
+            }
+            bool tagsOk = gen.obstacles().size() == 2 && gen.obstacles()[0].tag == 1 && gen.obstacles()[1].tag == 2;
+            Check(onlyTagged && tagsOk && gen.pickups().size() == 1 && gen.chunksSpawned() == chunksAtStart,
+                  "tutorial mode holds procedural spawning and keeps only tagged lesson objects");
+            gen.endTutorial();
+            Check(!gen.tutorialMode() && gen.obstacles().empty() && gen.pickups().size() == 1,
+                  "endTutorial removes leftover tagged hazards");
+            bool spawned = false;
+            bool entersRight = true;
+            const float step = 600.0f / 60.0f;
+            for (int f = 0; f < 180 && !spawned; ++f) {
+                gen.update(1.0f / 60.0f, 600.0f, 0.4f);
+                if (!gen.obstacles().empty()) {
+                    spawned = true;
+                    for (const auto& o : gen.obstacles())
+                        if (o.x < SPAWN_X - step - 0.01f) entersRight = false;
+                }
+            }
+            Check(spawned && entersRight, "endTutorial resumes procedural spawning after a breather, from the right edge");
+        }
     }
 
     // ===========================================================================================================
@@ -343,6 +383,7 @@ int RunSelfTests(bool verbose) {
             Check(fresh.totalCoins == 0 && fresh.bestScore == 0 && fresh.totalRuns == 0 && fresh.unlockedChars[0] &&
                       !fresh.unlockedChars[1] && fresh.selectedCharacter == 0,
                   "missing save file produces a clean default profile");
+            Check(!fresh.tutorialDone && fresh.version == 2, "fresh profile has not seen the guided tutorial yet (save v2)");
             Check(fresh.missionDate == SaveSystem::todayKey() && fresh.missions[0].templateId >= 0 &&
                       fresh.missions[1].templateId >= 0 && fresh.missions[2].templateId >= 0,
                   "daily missions are seeded on first load");
@@ -364,6 +405,7 @@ int RunSelfTests(bool verbose) {
             d.totalPrisms = 13;
             d.totalPowerups = 7;
             d.bestCombo = 9;
+            d.tutorialDone = true;
             d.highScores[0] = {12345, 987.5f, 64, "WRAITH", "2026-01-02"};
             d.highScores[3] = {4321, 300.0f, 12, "NOVA", "2026-01-01"};
             d.settings.masterVolume = 0.37f;
@@ -400,6 +442,7 @@ int RunSelfTests(bool verbose) {
                   "mission state round-trips");
             Check(r.achievements[0] && r.achievementProgress[0] == 1 && r.achievementProgress[4] == 987 && !r.achievements[1],
                   "achievement state round-trips");
+            Check(r.tutorialDone && r.version == 2, "tutorial completion round-trips");
 
             // Second save rotates the previous save.dat into save.dat.bak.
             d.totalCoins = 777;
@@ -423,6 +466,29 @@ int RunSelfTests(bool verbose) {
             SaveData nd = ss2.load();
             nd.totalCoins = 55;
             Check(ss2.save(nd) && ss2.load().totalCoins == 55, "save() creates missing directories");
+
+            // Legacy v1 profile: no tutorial key. It must load cleanly, default the tutorial to pending and
+            // be upgraded to v2 on the next save so the completion flag persists from then on.
+            {
+                const std::string legacyDir = (tmp / "legacy").string();
+                std::filesystem::create_directories(legacyDir, ec);
+                SaveSystem lss(legacyDir);
+                {
+                    std::ofstream lf(lss.savePath(), std::ios::binary | std::ios::trunc);
+                    lf << "# RIFT RUSH save file v1\nversion=1\ntotalCoins=42\nbestScore=777\n";
+                }
+                SaveData leg = lss.load();
+                Check(leg.totalCoins == 42 && leg.bestScore == 777 && !leg.tutorialDone && leg.version == 2,
+                      "legacy v1 save loads with the tutorial pending and is upgraded to v2");
+                leg.tutorialDone = true;
+                Check(lss.save(leg) && lss.load().tutorialDone, "tutorial completion survives save + reload");
+                std::ifstream lf(lss.savePath());
+                std::stringstream buf;
+                buf << lf.rdbuf();
+                Check(buf.str().find("tutorialDone=1") != std::string::npos &&
+                          buf.str().find("version=2") != std::string::npos,
+                      "upgraded save writes version=2 and tutorialDone=1");
+            }
         }
         std::filesystem::remove_all(tmp, ec);
     }

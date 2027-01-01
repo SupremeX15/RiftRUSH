@@ -22,6 +22,7 @@ void printUsage() {
         "  --run-seconds N       Length of the autoplay soak in seconds (default 25).\n"
         "  --god                 Invulnerable runner (QA / screenshots).\n"
         "  --tour                Scripted screenshot tour of every screen; exits when done.\n"
+        "  --tutorial-test       Bot clears the first-run guided tutorial without invulnerability; exit 0 = pass.\n"
         "  --shot-dir PATH       Where --tour writes PNGs (default: docs\\screenshots).\n"
         "  --save-dir PATH       Use an alternate profile folder instead of %%APPDATA%%\\RiftRush.\n"
         "  --seed N              Seed for deterministic autoplay / tour runs.\n"
@@ -53,6 +54,8 @@ int main(int argc, char** argv) {
             opt.autoplay = true;
         } else if (std::strcmp(arg, "--tour") == 0) {
             opt.tour = true;
+        } else if (std::strcmp(arg, "--tutorial-test") == 0) {
+            opt.tutorialTest = true;
         } else if (std::strcmp(arg, "--god") == 0) {
             opt.god = true;
         } else if (std::strcmp(arg, "--uncapped") == 0) {

@@ -13,6 +13,7 @@ Game::Game() {}
 
 ScreenId Game::ScreenFor(State s) {
     switch (s) {
+        case State::Home: return ScreenId::Home;
         case State::MainMenu: return ScreenId::MainMenu;
         case State::Characters: return ScreenId::Characters;
         case State::Missions: return ScreenId::Missions;
@@ -38,11 +39,16 @@ int Game::run(const LaunchOptions& opt) {
     }
     flushSave();
     shutdown();
-    return 0;
+    return qaExitCode_;
 }
 
 bool Game::init() {
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
+    // Unattended QA modes run with a hidden window: nothing ever steals focus, and an occluded window can never
+    // stall the unattended run inside SwapBuffers waiting for the desktop compositor.
+    const bool hiddenQa = opt_.tour || opt_.autoplay || opt_.tutorialTest;
+    unsigned int flags = FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT;
+    if (hiddenQa) flags |= FLAG_WINDOW_HIDDEN;
+    SetConfigFlags(flags);
     InitWindow(SCREEN_W, SCREEN_H, "RIFT RUSH");
     if (!IsWindowReady()) {
         TraceLog(LOG_ERROR, "RIFT RUSH: failed to create the game window");
@@ -54,7 +60,7 @@ bool Game::init() {
     if (opt_.uncapped) {
         ClearWindowState(FLAG_VSYNC_HINT);
         SetTargetFPS(0);
-    } else if (opt_.tour || opt_.autoplay) {
+    } else if (opt_.tour || opt_.autoplay || opt_.tutorialTest) {
         // Unattended QA runs may be occluded by other windows, and a VSync wait can then stall for good.
         // Pace those modes with the frame timer instead of the display's vertical blank.
         ClearWindowState(FLAG_VSYNC_HINT);
@@ -80,15 +86,15 @@ bool Game::init() {
     save_ = saves_.load();
     SaveSystem::refreshMissionsIfNeeded(save_);
     audio_.applySettings(save_.settings);
-    if (save_.settings.fullscreen && !IsWindowFullscreen()) ToggleFullscreen();
+    if (!hiddenQa && save_.settings.fullscreen && !IsWindowFullscreen()) ToggleFullscreen();
 
     envPoolCount_ = SaveSystem::unlockedEnvironmentCount(save_);
     envIndex_ = 0;
     prevEnvIndex_ = 0;
     envFade_ = 1.0f;
     godMode_ = opt_.god;
-    state_ = State::MainMenu;
-    ui_.beginScreen(ScreenId::MainMenu);
+    state_ = State::Home;
+    ui_.beginScreen(ScreenId::Home);
     audio_.setMusic(MusicTrack::Menu);
 
     if (!opt_.shotDir.empty()) {
@@ -113,6 +119,9 @@ bool Game::init() {
     if (opt_.tour) {
         setupTour();
     } else if (opt_.autoplay) {
+        startRun();
+    } else if (opt_.tutorialTest) {
+        forceTutorial_ = true;
         startRun();
     }
     TraceLog(LOG_INFO, "RIFT RUSH: ready (assets=%s, sounds=%d, tracks=%d, save=%s)", assets_.root().c_str(),
@@ -181,7 +190,7 @@ void Game::requestNewRun() {
 void Game::enterState(State s) {
     state_ = s;
     ui_.beginScreen(ScreenFor(s));
-    if (s == State::MainMenu) {
+    if (s == State::MainMenu || s == State::Home) {
         audio_.setMusic(MusicTrack::Menu);
     } else if (s == State::Paused) {
         audio_.play(Sfx::Click);
@@ -208,6 +217,8 @@ void Game::handleGlobalKeys() {
     if (fadePhase_ == 1) return;
 
     switch (state_) {
+        case State::Home:
+            break;
         case State::MainMenu:
             break;
         case State::Characters:
@@ -222,6 +233,11 @@ void Game::handleGlobalKeys() {
             break;
         case State::Playing:
             if (dead_) break;
+            if (tutorialActive_ && IsKeyPressed(KEY_TAB)) {
+                finishTutorial(true);
+                ui_.pushToast("TUTORIAL SKIPPED", "Replay it any time from Settings", Pal::Muted, 3.2f);
+                break;
+            }
             if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P)) {
                 state_ = State::Paused;
                 ui_.beginScreen(ScreenId::Paused);
@@ -258,6 +274,10 @@ void Game::handleUiResult(const UiResult& res) {
     if (!res.any() || fadePhase_ == 1) return;
 
     switch (res.action) {
+        case UiAction::EnterMenu:
+            // The click sound is played where the input is detected (drawHome).
+            goTo(State::MainMenu);
+            break;
         case UiAction::Play:
             requestNewRun();
             break;
@@ -362,6 +382,12 @@ void Game::handleUiResult(const UiResult& res) {
             saveDirty_ = true;
             saveDelay_ = 0.1f;
             break;
+        case UiAction::ReplayTutorial:
+            save_.tutorialDone = false;
+            saveDirty_ = true;
+            saveDelay_ = 0.2f;
+            requestNewRun();
+            break;
         case UiAction::None:
             break;
     }
@@ -407,6 +433,7 @@ void Game::update(float dt) {
     }
 
     switch (state_) {
+        case State::Home:
         case State::MainMenu:
         case State::Characters:
         case State::Missions:
@@ -422,6 +449,7 @@ void Game::update(float dt) {
             if (opt_.tour) updateTour(dt);
             if (opt_.autoplay) updateAutoplay(dt);
             if (fadePhase_ != 1 && state_ == State::Playing) updateRun(dt);
+            if (state_ == State::Playing && opt_.tutorialTest) updateTutorialTest(dt);
             break;
         case State::Paused:
             if (opt_.tour) updateTour(dt);
@@ -559,6 +587,7 @@ void Game::render() {
         ui_.beginFrame(assets_, audio_, pointer_, mouseDownV_, mousePressedV_);
         UiResult res;
         switch (state_) {
+            case State::Home: res = ui_.drawHome(save_, menuTime_); break;
             case State::MainMenu: res = ui_.drawMainMenu(save_, menuTime_); break;
             case State::Characters: res = ui_.drawCharacterSelect(save_, menuTime_); break;
             case State::Missions: res = ui_.drawMissions(save_, menuTime_); break;

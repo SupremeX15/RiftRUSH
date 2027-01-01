@@ -21,6 +21,7 @@ struct LaunchOptions {
     bool selfTestOnly = false;
     bool autoplay = false;
     bool tour = false;
+    bool tutorialTest = false;
     bool god = false;
     float runSeconds = 25.0f;
     unsigned int seed = 20261228u;
@@ -35,7 +36,7 @@ public:
     int run(const LaunchOptions& opt);
 
 private:
-    enum class State { MainMenu, Characters, Missions, Records, Settings, HowTo, Playing, Paused, GameOver };
+    enum class State { Home, MainMenu, Characters, Missions, Records, Settings, HowTo, Playing, Paused, GameOver };
     static ScreenId ScreenFor(State s);
 
     // ---- lifecycle / infrastructure (Game.cpp) ----
@@ -71,6 +72,9 @@ private:
     void registerNearMiss(const Obstacle& o);
     void triggerDeath();
     void finishRun();
+    void setupTutorialWorld();
+    void updateTutorial(float dt, bool dashStarted);
+    void finishTutorial(bool skipped);
     void emitAmbient(float dt);
     int comboMultiplier() const { return 1 + std::min(combo_, 4); }
     void addScore(float points);
@@ -84,11 +88,13 @@ private:
     void updateAutoplay(float dt);
     void onAutoplayRunEnded();
     void logAutoplayProgress(bool finalSummary);
+    void updateTutorialTest(float dt);
 
     // options
     LaunchOptions opt_;
     bool done_ = false;
     bool windowReady_ = false;
+    int qaExitCode_ = 0;
 
     // resources
     AssetManager assets_;
@@ -139,6 +145,18 @@ private:
     int envPoolCount_ = 1;
     float envProgress_ = 0.0f;
     float hintTimer_ = 0.0f;
+    // first-run guided tutorial (driven by upcoming hazards)
+    bool tutorialActive_ = false;
+    int tutorialStep_ = 0;
+    bool tutorialLaneWallSpawned_ = false;
+    bool tutorialShiftWallConfigured_ = false;
+    float tutorialSuccessTimer_ = 0.0f;
+    float tutorialCompleteTimer_ = 0.0f;
+    bool tutorialPromptVisible_ = false;
+    bool tutorialMarkerOn_ = false;
+    float tutorialMarkerX_ = 0.0f;
+    float tutorialMarkerY_ = 0.0f;
+    bool forceTutorial_ = false; // QA: next startRun() must run the guided tutorial
     bool dead_ = false;
     float deathTimer_ = 0.0f;
     float trauma_ = 0.0f;
@@ -172,6 +190,11 @@ private:
     int tourDodgeDir_ = 0;
     float tourDodgeTimer_ = 0.0f;
     std::string pendingShot_;
+
+    // QA: tutorial-test
+    float tutorialTestTime_ = 0.0f;
+    int tutorialTestLastStep_ = -1;
+    bool tutorialTestFailed_ = false;
 
     // QA: autoplay
     float autoTime_ = 0.0f;

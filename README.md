@@ -6,11 +6,15 @@ RIFT RUSH is a complete 2D endless runner built in **C++17** with **raylib 5.5**
 
 The project ships as a ready-to-build Visual Studio 2022 solution with a compiled Release executable, original procedural art/audio, automated tests, a scripted screenshot tour, and documentation.
 
-| Normal realm | Reality Shift in progress | Shadow realm |
+| Home screen | Guided first run | Normal realm |
 |---|---|---|
-| ![Normal run](docs/screenshots/07_run_normal.png) | ![Shift transition](docs/screenshots/08_run_shift.png) | ![Shadow run](docs/screenshots/09_run_shadow.png) |
+| ![Home screen](docs/screenshots/00_home.png) | ![Guided tutorial](docs/screenshots/07_tutorial.png) | ![Normal run](docs/screenshots/09_run_normal.png) |
 
-More screenshots of every screen are in [`docs/screenshots/`](docs/screenshots) (14 captures, produced by the built-in `--tour` mode).
+| Reality Shift in progress | Shadow realm |
+|---|---|
+| ![Shift transition](docs/screenshots/10_run_shift.png) | ![Shadow run](docs/screenshots/11_run_shadow.png) |
+
+More screenshots of every screen are in [`docs/screenshots/`](docs/screenshots) (17 captures, produced by the built-in `--tour` mode).
 
 ---
 
@@ -22,6 +26,16 @@ More screenshots of every screen are in [`docs/screenshots/`](docs/screenshots) 
 ```
 
 The executable finds `assets\` automatically by walking up from `bin\Release\`. To copy the game elsewhere, keep the `assets` folder next to the executable (or within three parent levels, or in the working directory).
+
+**First launch** opens on the **Home** screen; click or press any key to continue to the Main Menu. The first time you press **PLAY**, a short guided tutorial runs on the real track: it freezes procedural spawning, places a tagged obstacle ahead for each control, and shows a prompt such as `PRESS SPACE TO JUMP` / "OBSTACLE AHEAD" with a beacon over the hazard:
+
+1. **Jump** over a low barrier spanning all three runways, through a coin arc.
+2. **Slide** under a laser gate, with low coins behind it.
+3. **Change runway** around a monolith placed on your current lane.
+4. **Reality Shift** through a monolith that exists only in the other realm.
+5. **Phase Dash** through a bonus coin line to finish.
+
+Passing each hazard (or starting the dash) completes that lesson; after the fifth the "TUTORIAL COMPLETE" banner appears and `tutorialDone` is saved. Pressing **TAB** during the tutorial skips it immediately. The tutorial runs once per profile; **Settings → REPLAY TUTORIAL** clears the flag and starts a fresh tutorial run at any time. Dying before finishing leaves it pending for the next run. Returning from Pause, Game Over or any sub-screen goes back to the Main Menu (not the Home screen).
 
 To rebuild from source:
 
@@ -56,10 +70,12 @@ Or open `RiftRush.sln` in Visual Studio 2022, choose **Release | x64**, and pres
 | Instant restart | `R` while playing or paused |
 | Restart / Main Menu on Game Over | `Enter` / `Space` / `R` restarts; `Esc` returns to the Main Menu |
 | Back / return to Main Menu | `Esc` on sub-screens; `M` on the pause overlay |
+| Skip the active guided tutorial | `TAB` during the tutorial run |
 | Toggle fullscreen | `F11` or `Alt+Enter` |
+| Home screen → Main Menu | Click anywhere or press any key |
 | Menus | Mouse, or `W`/`S` + `Enter` on the Main Menu |
 
-In-run `Esc` opens the pause overlay; `Esc` or `P` again resumes. `R` restarts the run immediately (also from the pause overlay), and `M` on the pause overlay goes to the Main Menu. On Game Over, `Esc` returns to the Main Menu.
+In-run `Esc` opens the pause overlay; `Esc` or `P` again resumes. `R` restarts the run immediately (also from the pause overlay), and `M` on the pause overlay goes to the Main Menu. On Game Over, `Esc` returns to the Main Menu. The Home screen appears only at launch; every return path goes to the Main Menu.
 
 Full details, including mouse interactions on every screen, are in [`docs/CONTROLS.md`](docs/CONTROLS.md).
 
@@ -103,19 +119,21 @@ Power-up orbs are injected at a steady cadence by the generator, are color-coded
 
 ### Progression (saved to disk)
 - **Save file**: `%APPDATA%\RiftRush\save.dat` (plain `key=value` text, written to a temp file and renamed into place with a `.bak` backup; a corrupt primary is recovered from the backup automatically). Use `--save-dir PATH` to test against an alternate profile folder.
-- **Persistent**: coins wallet + lifetime coins, best score and best distance, top-5 high-score table (score, distance, coins, runner, date), career totals, all settings, missions and achievements.
+- **Persistent**: coins wallet + lifetime coins, best score and best distance, top-5 high-score table (score, distance, coins, runner, date), career totals, all settings, missions, achievements and the guided-tutorial completion flag (save format v2; v1 saves load cleanly with the tutorial pending and are upgraded on the next save).
 - **4 runners** (cosmetic silhouettes with distinct palettes/accessories; identical gameplay): **NOVA** (free), **VOLT** (150 coins), **WRAITH** (350), **EMBER** (600). Unlocking selects the runner immediately.
 - **Daily missions**: three distinct missions per local calendar day, chosen deterministically from 8 templates (coins, near misses, shifts, prisms, distance, power-ups, score, combo). Progress accumulates across runs; completion pays a coin reward that must be claimed on the Missions screen; unclaimed rewards stay available all day and missions refresh when the date changes. Saving the date as `YYYYMMDD` drives the refresh.
 - **10 achievements**: First Rift, Shadow Runner, Close Calls, Combo Architect, Mile Marker, Void Marathon, Score Hunter, Coin Hoarder, Full Roster, Overcharged — with progress bars and toast notifications when unlocked.
 - **4 environments** with Normal + Shadow identities, unlocked by best distance: **Neon Harbor / Crimson Harbor** (0 m), **Ion Gardens / Ash Wilds** (350 m), **Solar Foundry / Azure Foundry** (1100 m), **Zenith Core / Null Heart** (2200 m). The unlocked set rotates every 450 m in a run.
 
 ### Screens / UX
+- **Home** — first screen at launch: animated RIFT RUSH emblem and title, tagline, three feature pills, **ENTER THE RIFT** call-to-action, pulsing "CLICK OR PRESS ANY KEY", and either a new-runner note ("first run includes a guided tutorial") or returning-player stats. Click or press any key after 0.45 s to open the Main Menu.
 - **Main Menu** — animated logo, Play, Runners, Missions, Records, Settings, How to Play, Quit; profile strip (best, coins, runners unlocked); live runner preview; ready-to-claim indicator on Missions.
+- **Guided first-run tutorial** — 5 contextual lessons on the live track (jump, slide, lane change, Reality Shift, Phase Dash) with a top prompt panel (lesson counter, step dots, `TAB SKIP`, token-rendered key prompt, hazard title, explanation, green success sweep), a world-space beacon over the upcoming hazard, a quiet progress chip between prompts, and a "TUTORIAL COMPLETE" banner. Procedural spawning pauses until the lesson ends, then resumes after a short breather.
 - **Runners** — four cards with live runner previews, lock states, prices, unlock/select buttons.
 - **Missions** — three daily mission cards with progress bars, coin rewards and Claim buttons.
 - **Records** — top-5 high-score table (empty-state message before the first run), 10 achievements with progress, lifetime totals strip.
-- **Settings** — Master / Music / SFX volume sliders, Screen Shake, Show FPS, Fullscreen toggles; applied and saved instantly.
-- **How to Play** — controls list and field guide (Reality Shift, hazards, scoring, power-ups).
+- **Settings** — Master / Music / SFX volume sliders, Screen Shake, Show FPS, Fullscreen toggles, and **REPLAY TUTORIAL** (resets `tutorialDone` and launches the guided run); applied and saved instantly.
+- **How to Play** — controls list and field guide (Reality Shift, hazards, scoring, power-ups, plus a footer note about the tutorial and `TAB` skip).
 - **HUD** — score, best / NEW BEST, distance, Reality Shift pill (dimension + environment name + environment progress), coins, pause button, active power-up badges with countdown rings, near-miss combo meter, Reality Shift energy bar with cost marker and status, Phase Dash cooldown bar, early-run control hints, transition banner.
 - **Pause** — blurred/dimmed world behind a panel with Resume, Restart, Main Menu and current run stats.
 - **Game Over** — final score, NEW BEST / best, distance, coins, prisms, near misses, best combo, shifts, highlighted new achievements / completed missions, Restart, Main Menu.
@@ -134,7 +152,7 @@ Power-up orbs are injected at a steady cadence by the generator, are color-coded
 
 ```
 RiftRush.sln / RiftRush.vcxproj / .filters   Visual Studio 2022 solution (Debug/Release | x64)
-src/                                         42 C++ sources (~8.3k lines)
+src/                                         42 C++ sources (~9.2k lines)
   main.cpp                                   CLI parsing, entry point
   Game.* / GameRun.cpp / GameQa.cpp          state machine, run simulation, bot, QA tour/autoplay
   WorldGenerator.*                           pattern library, validator, spawner, checkpoints
@@ -146,14 +164,14 @@ src/                                         42 C++ sources (~8.3k lines)
   UIManager*.cpp                             menus, panels, overlays, HUD
   SaveSystem.*                               save/load, missions, achievements, unlocks
   AssetManager.* / AudioManager.*            asset loading, fonts, sound/music
-  SelfTest.*                                 built-in test suite (154 checks)
+  SelfTest.*                                 built-in test suite (163 checks)
   Constants.h / Types.h / Utils.*            shared constants, data tables, helpers
 assets/
   textures/  fonts/  audio/                  original generated art, OFL fonts, original audio
 scripts/
   generate_textures.py  generate_audio.py    reproducible generators for all art/audio
 docs/
-  screenshots/                               14 captures from --tour
+  screenshots/                               17 captures from --tour
   CONTROLS.md  FEATURES.md  TESTING.md  EXTENDING.md
   self-test-output.txt  autoplay-soak.txt    saved test evidence
 third_party/raylib/                          raylib 5.5 headers, static MSVC library, license
@@ -168,9 +186,10 @@ All modes run from the same executable (`--help` prints the list):
 
 | Flag | Purpose |
 |---|---|
-| `--self-test [--verbose]` | Headless test suite: patterns, generator fairness, saves, missions, achievements, unlocks, power-ups, Reality Shift, collisions, jump/slide/lane/dash feel, formatting. Exit code 0 on pass. |
-| `--autoplay [--run-seconds N] [--seed N] [--uncapped]` | A bot plays the real game loop (lanes, jump, slide, dash, Reality Shift) and logs runs, deaths, coins, near misses, shifts, power-ups, environments and FPS. |
-| `--tour [--shot-dir PATH]` | Drives every screen through a scripted tour, saves 14 PNGs and exits. Reads back the internal 1280×720 render target, so captures are pixel-exact. |
+| `--self-test [--verbose]` | Headless test suite: patterns, generator fairness, tutorial generator hooks, saves (incl. v1 upgrade and `tutorialDone`), missions, achievements, unlocks, power-ups, Reality Shift, collisions, jump/slide/lane/dash feel, formatting. 163 checks; exit code 0 on pass. |
+| `--autoplay [--run-seconds N] [--seed N] [--uncapped]` | A bot plays the real game loop (lanes, jump, slide, dash, Reality Shift) and logs runs, deaths, coins, near misses, shifts, power-ups, environments and FPS. Skips the tutorial. |
+| `--tour [--shot-dir PATH]` | Drives Home, every menu, the guided tutorial (prompt + completion banner), the gameplay captures, pause and game over; saves 17 PNGs and exits. Reads back the internal 1280×720 render target, so captures are pixel-exact. |
+| `--tutorial-test` | Runs the first-run guided tutorial under the ordinary bot with **no** god mode and no UI input; verifies every lesson is cleared without dying and that `tutorialDone` is set and saved. Exit code 0 = pass. |
 | `--god` | Invulnerable runner for manual QA / exploration. |
 | `--save-dir PATH` | Use an alternate profile folder (keeps tests away from the real save). |
 | `--uncapped` | Disables VSync / FPS cap for performance measurement. |
@@ -179,9 +198,12 @@ Example:
 
 ```powershell
 .\bin\Release\RiftRush.exe --self-test --verbose
+.\bin\Release\RiftRush.exe --tutorial-test --save-dir "$env:TEMP\rr_tutorial"
 .\bin\Release\RiftRush.exe --tour --save-dir "$env:TEMP\rr_tour" --shot-dir docs\screenshots
 .\bin\Release\RiftRush.exe --autoplay --run-seconds 60 --save-dir "$env:TEMP\rr_auto"
 ```
+
+`--tour`, `--autoplay` and `--tutorial-test` run with a hidden window and pace themselves with a 60 FPS frame timer instead of VSync, so they complete reliably even when another window covers the game.
 
 ---
 
@@ -189,16 +211,17 @@ Example:
 
 See [`docs/TESTING.md`](docs/TESTING.md) for the full report, evidence files and what was *not* verified. Summary of the shipped build:
 
-- `--self-test`: **154 / 154 checks pass** (0 failures), including 22/22 patterns validating and 96/96 generated runs proven passable in both dimensions at maximum boost speed.
-- `--autoplay`: bot survival, scoring, shifting, pickups and environment rotation all exercised; 60 FPS average in a real window at 1280×720.
-- Persistence: two consecutive runs against the same save folder accumulate correctly; corrupt-save recovery is covered by the self-test; default path resolves to `%APPDATA%\RiftRush\save.dat`.
-- `--tour`: all 14 screenshots captured and visually reviewed.
-- Launch smoke test: normal windowed launch stays alive and initialises assets, audio and save path.
+- `--self-test`: **163 / 163 checks pass** (0 failures), including 22/22 patterns validating and 96/96 generated runs proven passable in both dimensions at maximum boost speed, plus the tutorial generator hooks, `tutorialDone` persistence and the v1 → v2 save upgrade.
+- `--tutorial-test`: the ordinary bot clears all five guided lessons without invulnerability in ≈9.5 s (291 m, 10 coins), with `tutorialDone=1` and `version=2` written to `save.dat`; a second run on the same profile repeated the result.
+- `--autoplay --run-seconds 90`: two complete runs and restarts, 2,452 m total, best score 15,894, 38 near misses (max combo 24), 11 shifts, 34 prisms, 15 power-ups, 3 of 4 environments, **avgFps 59.9** (hidden window, 60 FPS frame timer).
+- Persistence: two consecutive `--tour` sessions against the same save folder accumulate runs (1 → 2), coins (21 → 42), distance (318.01 → 636.07 m) and statistics; corrupt-save recovery and legacy v1 loading are covered by the self-test; the default path resolves to `%APPDATA%\RiftRush\save.dat`.
+- `--tour`: all 17 screenshots captured and reviewed (Home, menus, tutorial prompt, tutorial completion, gameplay states, pause, game over), exit 0; 8-seed tour check passed (seeds 1, 7, 42, 99, 2026, 5, 123, 2025 — 17 shots each, ~35 s per run).
+- Launch smoke test: normal windowed launch stays alive on the Home screen and initialises assets, audio and save path.
 
 ### Known limitations / not verified
 
 - **Audio was not auditioned by ear.** All 21 SFX and 3 music tracks are non-silent, correctly formatted files (levels and durations checked programmatically), but their subjective sound quality/musicality has not been listened to in this environment.
-- **Interactive input was not exercised by a human.** Keyboard/mouse handlers, sliders and toggles compile and follow the documented logic, but the automated modes drive states directly (the bot supplies `PlayerInput`, the tour switches screens programmatically). Manual play-testing is recommended before shipping.
+- **Interactive input was not exercised by a human.** Keyboard/mouse handlers, sliders and toggles compile and follow the documented logic, but the automated modes drive states directly (the bot supplies `PlayerInput`, the tour switches screens programmatically, and `--tutorial-test` lets the bot complete the tutorial through gameplay rules). In particular, the Home screen's "any key/click" handler, `TAB` skip in a live window and clicking **Settings → REPLAY TUTORIAL** are covered by code review rather than real key/mouse events. Manual play-testing is recommended before shipping.
 - **Fullscreen toggle** could not be validated on a physical display in this headless QA session; the setting persists and calls raylib's fullscreen APIs.
 - The autoplay bot is a QA tool, not a perfect player; it occasionally dies on late high-speed lane-change/jump combinations (recorded in `docs/autoplay-soak.txt`). Death/respawn/restart and scoring after death are part of what the soak exercises.
 - Generated audio/textures are stylised and procedural; they are original and license-clean, not studio recordings.

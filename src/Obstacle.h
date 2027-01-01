@@ -19,6 +19,7 @@ struct Obstacle {
     int dimMask = DIM_BOTH; // bit 0 normal, bit 1 shadow
     float x = 0.0f;         // center x, screen space
     float phase = 0.0f;     // per-object animation seed
+    int tag = 0;            // 0 = procedural hazard, >0 = guided-tutorial step marker
     bool resolved = false;  // near-miss already evaluated
     bool activeIn(int dimensionBit) const { return (dimMask & dimensionBit) != 0; }
 };

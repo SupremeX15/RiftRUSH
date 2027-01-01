@@ -18,9 +18,14 @@
   [PASS] generator is deterministic for a fixed seed
   [PASS] different seeds produce different streams
   [PASS] power-ups are injected at a steady cadence (12 in 60 s at 700 px/s)
+  [PASS] beginTutorial clears the runway and enters tutorial mode
+  [PASS] tutorial mode holds procedural spawning and keeps only tagged lesson objects
+  [PASS] endTutorial removes leftover tagged hazards
+  [PASS] endTutorial resumes procedural spawning after a breather, from the right edge
 
 -- Save system persistence --
   [PASS] missing save file produces a clean default profile
+  [PASS] fresh profile has not seen the guided tutorial yet (save v2)
   [PASS] daily missions are seeded on first load
   [PASS] the three daily missions are distinct
   [PASS] save() writes without error
@@ -31,6 +36,7 @@
   [PASS] settings round-trip
   [PASS] mission state round-trips
   [PASS] achievement state round-trips
+  [PASS] tutorial completion round-trips
   [PASS] second save succeeds and keeps a backup
   [PASS] save.dat.bak exists after the second save
 WARNING: SAVE: primary save unreadable, recovered backup
@@ -38,6 +44,9 @@ WARNING: SAVE: primary save unreadable, recovered backup
   [PASS] saving after recovery succeeds
   [PASS] recovered profile accepts new saves
   [PASS] save() creates missing directories
+  [PASS] legacy v1 save loads with the tutorial pending and is upgraded to v2
+  [PASS] tutorial completion survives save + reload
+  [PASS] upgraded save writes version=2 and tutorialDone=1
 
 -- Progression rules --
   [PASS] missions are deterministic for a date
@@ -173,7 +182,7 @@ WARNING: SAVE: primary save unreadable, recovered backup
   [PASS] today's date key is YYYYMMDD
 
 ==============================================
- SELF-TEST SUMMARY: 154 passed, 0 failed, 154 total
+ SELF-TEST SUMMARY: 163 passed, 0 failed, 163 total
 ==============================================
 
 Self-test result: PASS (0 failures)

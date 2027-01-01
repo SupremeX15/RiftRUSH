@@ -308,6 +308,130 @@ UiResult UIManager::drawHud(const SaveData& save, const HUDState& hud, float tim
     DrawRectangleRoundedLinesEx(dbar, 0.9f, 8, 1.2f, A(dcol, 0.8f));
     textRight(a.SemiBold(), "168px burst  //  1.65s cooldown", dx + dwBar, by + 56.0f, 13.5f, A(Pal::Muted, 0.85f), 0.8f);
 
+    // ---------------- first-run guided tutorial ----------------
+    if (hud.tutorialActive || hud.tutorialComplete > 0.0f) {
+        static const char* kTutTitles[5] = {"OBSTACLE AHEAD", "LOW BEAM AHEAD", "WALL AHEAD", "RIFT WALL AHEAD", "FINAL TEST"};
+        static const char* kTutSubs[5] = {
+            "Jump over the low barrier. Hold the key a little longer to jump higher.",
+            "Slide under the laser gate. Hold S to stay low for longer.",
+            "A monolith blocks your runway. Move to either open runway.",
+            "Shift reality to leave the hazard behind. Each shift costs 20 energy.",
+            "Dash through the bonus coins. Phase Dash briefly phases you through hazards."};
+        static const char* kTutMarkers[5] = {"JUMP!", "SLIDE!", "DODGE!", "SHIFT!", "DASH!"};
+        static const Color kTutColors[5] = {Pal::Cyan, Pal::Gold, Pal::Violet, Pal::Magenta, Pal::Green};
+
+        // world-space beacon above the hazard the current step is about to test
+        if (hud.tutorialActive && hud.tutorialMarker) {
+            const int step = ClampT(hud.tutorialStep, 0, 4);
+            const Color mc = kTutColors[step];
+            const float mx = hud.tutorialMarkerX;
+            const float my = hud.tutorialMarkerY + std::sin(time * 6.0f) * 7.0f;
+            DrawGlowTex(a, {mx - 64.0f, my - 64.0f, 128.0f, 128.0f}, mc, 0.34f + 0.16f * std::sin(time * 7.0f));
+            DrawRing({mx, my + 14.0f}, 23.0f, 27.0f, 0.0f, 360.0f, 26, A(mc, 0.9f));
+            DrawLineEx({mx - 14.0f, my - 8.0f}, {mx, my + 8.0f}, 4.5f, Pal::White);
+            DrawLineEx({mx + 14.0f, my - 8.0f}, {mx, my + 8.0f}, 4.5f, Pal::White);
+            const std::string mlab = kTutMarkers[step];
+            const float lw = textW(a.DisplayBold(), mlab, 18.0f, 1.6f) + 28.0f;
+            DrawRectangleRounded({mx - lw * 0.5f, my - 58.0f, lw, 28.0f}, 0.4f, 8, Color{8, 12, 32, 235});
+            DrawRectangleRoundedLinesEx({mx - lw * 0.5f, my - 58.0f, lw, 28.0f}, 0.4f, 8, 1.5f, A(mc, 0.95f));
+            textCentered(a.DisplayBold(), mlab, mx, my - 53.5f, 18.0f, mc, 1.6f);
+        }
+
+        const float success = Clamp01(hud.tutorialSuccess);
+        if (hud.tutorialActive && hud.tutorialComplete <= 0.0f) {
+            const int step = ClampT(hud.tutorialStep, 0, 4);
+            const int count = std::max(1, hud.tutorialStepCount);
+            const Color baseAccent = kTutColors[step];
+            const Color accent2 = LerpColor(baseAccent, Pal::Green, success);
+
+            if (hud.tutorialPrompt) {
+                const Rectangle tp{640.0f - 332.0f, 86.0f, 664.0f, 124.0f};
+                const float pulse = 0.5f + 0.5f * std::sin(time * 5.0f);
+                DrawGlowTex(a, {tp.x - 36.0f, tp.y - 26.0f, tp.width + 72.0f, tp.height + 56.0f}, accent2,
+                            0.16f + 0.10f * pulse + 0.18f * success);
+                panel(tp, accent2, 0.93f, 0.72f + 0.2f * pulse, 0.14f);
+
+                // header: label, step dots, skip hint
+                text(a.SemiBold(), "TUTORIAL", {tp.x + 22.0f, tp.y + 10.0f}, 14.5f, accent2, 2.2f);
+                text(a.SemiBold(), FormatInt(step + 1) + " / " + FormatInt(count), {tp.x + 118.0f, tp.y + 10.0f}, 14.5f,
+                     Pal::Muted, 1.4f);
+                textRight(a.SemiBold(), "TAB  SKIP", tp.x + tp.width - 22.0f, tp.y + 10.0f, 13.5f, A(Pal::Muted, 0.85f),
+                          1.6f);
+                for (int i = 0; i < count; ++i) {
+                    const Vector2 dc{640.0f + (i - (count - 1) * 0.5f) * 16.0f, tp.y + 17.5f};
+                    if (i < step) DrawCircleV(dc, 4.0f, Mix(accent2, Pal::Green, 0.6f));
+                    else if (i == step) DrawCircleV(dc, 5.0f, accent2);
+                    else DrawCircleV(dc, 3.5f, Color{42, 54, 92, 255});
+                }
+
+                // "PRESS [KEY] TO ..." row, centred and rebuilt from tokens
+                struct Tok { bool key; std::string s; };
+                std::vector<Tok> toks;
+                toks.push_back({false, "PRESS"});
+                if (step == 0) { toks.push_back({true, "SPACE"}); toks.push_back({false, "TO JUMP"}); }
+                else if (step == 1) { toks.push_back({true, "S"}); toks.push_back({false, "TO SLIDE"}); }
+                else if (step == 2) { toks.push_back({true, "A"}); toks.push_back({false, "OR"}); toks.push_back({true, "D"});
+                                      toks.push_back({false, "TO CHANGE RUNWAY"}); }
+                else if (step == 3) { toks.push_back({true, "E"}); toks.push_back({false, "TO SHIFT REALITY"}); }
+                else { toks.push_back({true, "LEFT SHIFT"}); toks.push_back({false, "TO PHASE DASH"}); }
+                const float keySize = 18.0f;
+                const float gapTok = 11.0f;
+                auto keyW = [&](const std::string& k) {
+                    return std::max(keySize * 1.5f, textW(a.SemiBold(), k, keySize, 0.8f) + keySize * 0.8f);
+                };
+                float rowW = 0.0f;
+                for (const Tok& tk : toks) rowW += (tk.key ? keyW(tk.s) : textW(a.SemiBold(), tk.s, 24.0f, 1.0f)) + gapTok;
+                rowW -= gapTok;
+                float rowX = 640.0f - rowW * 0.5f;
+                const float rowY = tp.y + 33.0f;
+                for (const Tok& tk : toks) {
+                    if (tk.key) {
+                        keyCap(tk.s, {rowX, rowY + 2.0f}, accent2, keySize);
+                        rowX += keyW(tk.s) + gapTok;
+                    } else {
+                        text(a.SemiBold(), tk.s, {rowX, rowY + 3.5f}, 24.0f, Pal::White, 1.0f, true);
+                        rowX += textW(a.SemiBold(), tk.s, 24.0f, 1.0f) + gapTok;
+                    }
+                }
+
+                // hazard title + one-line explanation
+                textCentered(a.SemiBold(), kTutTitles[step], 640.0f, tp.y + 66.0f, 15.5f,
+                             Mix(accent2, Pal::White, 0.35f), 2.0f);
+                textCentered(a.Body(), kTutSubs[step], 640.0f, tp.y + 88.0f, 15.0f, Pal::Muted, 0.4f);
+
+                if (success > 0.02f) {
+                    const float sweepW = (tp.width - 20.0f) * success;
+                    DrawRectangleRounded({tp.x + 10.0f, tp.y + tp.height - 8.0f, std::max(8.0f, sweepW), 4.0f}, 1.0f, 6,
+                                         A(Pal::Green, 0.9f));
+                }
+            } else {
+                // Quiet chip between prompts so the player always knows the tutorial is running.
+                const Rectangle chip{640.0f - 138.0f, 84.0f, 276.0f, 32.0f};
+                DrawRectangleRounded(chip, 0.5f, 10, Color{8, 12, 32, 205});
+                DrawRectangleRoundedLinesEx(chip, 0.5f, 10, 1.2f, A(baseAccent, 0.5f));
+                DrawCircleV({chip.x + 20.0f, chip.y + 16.0f}, 4.0f, baseAccent);
+                text(a.SemiBold(), "TUTORIAL  " + FormatInt(step + 1) + "/" + FormatInt(count), {chip.x + 34.0f, chip.y + 7.0f},
+                     14.5f, Pal::White, 1.6f);
+                textRight(a.SemiBold(), "TAB SKIP", chip.x + chip.width - 16.0f, chip.y + 7.0f, 13.5f,
+                          A(Pal::Muted, 0.85f), 1.4f);
+            }
+        }
+
+        // Completion banner (stays for a few seconds while the run continues)
+        if (hud.tutorialComplete > 0.0f) {
+            const float tc = hud.tutorialComplete;
+            const float aIn = Clamp01((3.4f - tc) / 0.35f);
+            const float aOut = Clamp01(tc / 0.5f);
+            const float al = std::min(aIn, aOut);
+            DrawGlowTex(a, {300.0f, 236.0f, 680.0f, 150.0f}, Pal::Cyan, 0.34f * al);
+            DrawRectangleGradientH(300, 276, 180, 3, A(Pal::Cyan, 0.0f), A(Pal::Cyan, al));
+            DrawRectangleGradientH(800, 276, 180, 3, A(Pal::Magenta, al), A(Pal::Magenta, 0.0f));
+            textCentered(a.DisplayBold(), "TUTORIAL COMPLETE", 640.0f, 232.0f, 54.0f, A(Pal::White, al), 4.0f, true);
+            textCentered(a.SemiBold(), "YOU'RE READY  //  OUTRUN THE COLLAPSE", 640.0f, 306.0f, 21.0f,
+                         A(Pal::Gold, al), 2.6f);
+        }
+    }
+
     // ---------------- early-run control hints ----------------
     if (hud.hintTimer > 0.0f) {
         const float ha = Clamp01(hud.hintTimer / 1.2f);

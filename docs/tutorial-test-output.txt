@@ -1,0 +1,249 @@
+INFO: Initializing raylib 5.5
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Trying to enable MSAA x4
+INFO: DISPLAY: Trying to enable VSYNC
+INFO: DISPLAY: Device initialized successfully
+INFO:     > Display size: 1920 x 1080
+INFO:     > Screen size:  1280 x 720
+INFO:     > Render size:  1280 x 720
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 404
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   NVIDIA Corporation
+INFO:     > Renderer: NVIDIA GeForce RTX 5050 Laptop GPU/PCIe/SSE2
+INFO:     > Version:  3.3.0 NVIDIA 621.01
+INFO:     > GLSL:     3.30 NVIDIA via Cg compiler
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: GL: ETC2/EAC compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Win32): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: C:\Users\avinash\Desktop\AGENT
+INFO: TIMER: Target time per frame: 16.667 milliseconds
+INFO: TEXTURE: [ID 3] Texture loaded successfully (1280x720 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 1] Framebuffer object created successfully
+INFO: AUDIO: Device initialized successfully
+INFO:     > Backend:       miniaudio | WASAPI
+INFO:     > Format:        32-bit IEEE Floating Point -> 32-bit IEEE Floating Point
+INFO:     > Channels:      2 -> 2
+INFO:     > Sample rate:   48000 -> 48000
+INFO:     > Periods size:  1440
+INFO: ASSET: root = C:\Users\avinash\Desktop\AGENT\assets
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\fonts/Orbitron-Black.ttf] File loaded successfully
+INFO: TEXTURE: [ID 4] Texture loaded successfully (1024x1024 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Data loaded successfully (96 pixel size | 95 glyphs)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\fonts/Orbitron-Bold.ttf] File loaded successfully
+WARNING: FONT: Character [0x0000006a] size is bigger than expected font size
+INFO: TEXTURE: [ID 5] Texture loaded successfully (1024x512 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Data loaded successfully (64 pixel size | 95 glyphs)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\fonts/Rajdhani-Bold.ttf] File loaded successfully
+INFO: TEXTURE: [ID 6] Texture loaded successfully (512x512 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Data loaded successfully (64 pixel size | 95 glyphs)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\fonts/Rajdhani-SemiBold.ttf] File loaded successfully
+INFO: TEXTURE: [ID 7] Texture loaded successfully (512x512 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Data loaded successfully (48 pixel size | 95 glyphs)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\fonts/Rajdhani-Medium.ttf] File loaded successfully
+INFO: TEXTURE: [ID 8] Texture loaded successfully (512x256 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Data loaded successfully (44 pixel size | 95 glyphs)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/glow.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (256x256 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 9] Texture loaded successfully (256x256 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/ring.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 10] Texture loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/spark.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (128x128 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 11] Texture loaded successfully (128x128 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/streak.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (256x16 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 12] Texture loaded successfully (256x16 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/mote.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (32x32 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 13] Texture loaded successfully (32x32 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/vignette.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 14] Texture loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/scanlines.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (4x4 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 15] Texture loaded successfully (4x4 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/grain.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (256x256 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 16] Texture loaded successfully (256x256 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/emblem.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 17] Texture loaded successfully (512x512 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_0_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 18] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_0_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 19] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_0_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 20] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_0_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 21] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_1_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 22] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_1_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 23] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_1_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 24] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_1_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 25] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_2_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 26] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_2_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 27] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_2_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 28] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_2_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 29] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_3_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 30] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_3_n.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 31] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_far_3_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 32] Texture loaded successfully (2048x360 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\textures/sky_near_3_s.png] File loaded successfully
+INFO: IMAGE: Data loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 33] Texture loaded successfully (2048x300 | R8G8B8A8 | 1 mipmaps)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/ui_hover.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/ui_click.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/ui_back.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/jump.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/slide.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/land.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/coin.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/energy.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/prism.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/powerup.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/shield_break.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/shift.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/shift_denied.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/near_miss.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/dash.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/hit.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/game_over.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/unlock.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/achievement.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/mission_claim.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/combo_up.wav] File loaded successfully
+INFO: WAVE: Data loaded successfully (44100 Hz, 16 bit, 2 channels)
+INFO: STREAM: Initialized successfully (44100 Hz, 16 bit, Stereo)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/menu_theme.ogg] Music file loaded successfully
+INFO:     > Sample rate:   44100 Hz
+INFO:     > Sample size:   16 bits
+INFO:     > Channels:      2 (Stereo)
+INFO:     > Total frames:  1881600
+INFO: STREAM: Initialized successfully (44100 Hz, 16 bit, Stereo)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/run_normal.ogg] Music file loaded successfully
+INFO:     > Sample rate:   44100 Hz
+INFO:     > Sample size:   16 bits
+INFO:     > Channels:      2 (Stereo)
+INFO:     > Total frames:  2870237
+INFO: STREAM: Initialized successfully (44100 Hz, 16 bit, Stereo)
+INFO: FILEIO: [C:\Users\avinash\Desktop\AGENT\assets\audio/run_shadow.ogg] Music file loaded successfully
+INFO:     > Sample rate:   44100 Hz
+INFO:     > Sample size:   16 bits
+INFO:     > Channels:      2 (Stereo)
+INFO:     > Total frames:  2565818
+INFO: RIFT RUSH: ready (assets=C:\Users\avinash\Desktop\AGENT\assets, sounds=21, tracks=3, save=C:\Users\avinash\AppData\Local\Temp\opencode\tutfinal2\save.dat)
+[TUTORIAL-TEST] lesson 1 active at t=0.00 s (dist=0 m)
+[TUTORIAL-TEST] lesson 2 active at t=2.94 s (dist=83 m)
+[TUTORIAL-TEST] lesson 3 active at t=4.69 s (dist=135 m)
+[TUTORIAL-TEST] lesson 4 active at t=6.50 s (dist=192 m)
+[TUTORIAL-TEST] lesson 5 active at t=7.95 s (dist=238 m)
+[TUTORIAL-TEST] PASS: tutorial completed at t=9.54 s, dist=291 m, coins=10, tutorialDone=1
+INFO: STREAM: Unloaded audio stream data from RAM
+INFO: STREAM: Unloaded audio stream data from RAM
+INFO: STREAM: Unloaded audio stream data from RAM
+INFO: TEXTURE: [ID 4] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 5] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 6] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 7] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 8] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 9] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 10] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 11] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 12] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 13] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 14] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 15] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 16] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 17] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 18] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 19] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 20] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 21] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 22] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 23] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 24] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 25] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 26] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 27] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 28] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 29] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 30] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 31] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 32] Unloaded texture data from VRAM (GPU)
+INFO: TEXTURE: [ID 33] Unloaded texture data from VRAM (GPU)
+INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
+INFO: AUDIO: Device closed successfully
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully

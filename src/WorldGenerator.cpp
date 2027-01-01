@@ -790,4 +790,55 @@ void WorldGenerator::spawnPatternForTest(int patternIndex, float baseX, float di
     spawn(p, baseX, difficulty);
 }
 
+void WorldGenerator::beginTutorial() {
+    obstacles_.clear();
+    pickups_.clear();
+    tutorialMode_ = true;
+    spawnCursor_ = 1.0e9f; // hold procedural spawning until endTutorial()
+    chunksSpawned_ = 2;
+    chunksSinceBreather_ = 10;
+    lastPattern_ = -1;
+    lastTier_ = 0;
+    lastWasChallenge_ = false;
+    powerupCooldown_ = 650.0f;
+}
+
+void WorldGenerator::addTutorialObstacle(ObstacleType type, float x, int lane, int dimMask, int tag) {
+    Obstacle ob;
+    ob.type = type;
+    ob.lane = ClampT(lane, 0, LANE_COUNT - 1);
+    ob.dimMask = dimMask;
+    ob.x = x;
+    ob.phase = static_cast<float>(rng_() % 6283) * 0.001f;
+    ob.tag = tag;
+    obstacles_.push_back(ob);
+}
+
+void WorldGenerator::addTutorialPickup(PickupType type, float x, int lane, int dimMask, float height) {
+    Pickup kp;
+    kp.type = type;
+    kp.power = PowerUpType::Magnet;
+    kp.lane = ClampT(lane, 0, LANE_COUNT - 1);
+    kp.dimMask = dimMask;
+    kp.x = x;
+    kp.height = height < 0.0f ? DefaultHeight(type) : height;
+    kp.phase = static_cast<float>(rng_() % 6283) * 0.001f;
+    pickups_.push_back(kp);
+}
+
+void WorldGenerator::endTutorial() {
+    if (!tutorialMode_) return;
+    tutorialMode_ = false;
+    obstacles_.erase(std::remove_if(obstacles_.begin(), obstacles_.end(), [](const Obstacle& o) { return o.tag != 0; }),
+                     obstacles_.end());
+    // Give the runner a short breather before procedural patterns start arriving again.
+    spawnCursor_ = SPAWN_X + 420.0f;
+    chunksSpawned_ = 2;
+    chunksSinceBreather_ = 10;
+    lastPattern_ = -1;
+    lastTier_ = 0;
+    lastWasChallenge_ = false;
+    powerupCooldown_ = 420.0f;
+}
+
 } // namespace rr

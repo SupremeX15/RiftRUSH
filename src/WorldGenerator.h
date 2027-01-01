@@ -66,6 +66,16 @@ public:
     // Spawns a specific pattern at an arbitrary baseX (used by tests/tools; skips weighting).
     void spawnPatternForTest(int patternIndex, float baseX, float difficulty, bool allowPowerup = false);
 
+    // ---- guided first-run tutorial ----
+    // beginTutorial() clears the runway and pauses procedural spawning so the game can place a
+    // hand-authored teaching sequence. Tagged obstacles are reported through Obstacle::tag.
+    // endTutorial() removes any leftover tagged hazards and resumes the endless generator.
+    void beginTutorial();
+    void addTutorialObstacle(ObstacleType type, float x, int lane, int dimMask, int tag);
+    void addTutorialPickup(PickupType type, float x, int lane, int dimMask, float height = -1.0f);
+    void endTutorial();
+    bool tutorialMode() const { return tutorialMode_; }
+
 private:
     const Pattern& choosePattern(int maxTier);
     void spawn(const Pattern& pattern, float baseX, float difficulty);
@@ -81,6 +91,7 @@ private:
     int chunksSpawned_ = 0;
     int chunksSinceBreather_ = 10;
     bool lastWasChallenge_ = false;
+    bool tutorialMode_ = false;
 };
 
 } // namespace rr

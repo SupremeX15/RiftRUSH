@@ -126,6 +126,23 @@ Mission selection uses `missionDate` + an LCG shuffle over the template list, so
 | Shift timing, cost, regen, cooldown | `src/RealityShift.h` / `.cpp` |
 | Power-up durations and multipliers | `src/PowerUp.cpp` (`BaseDuration`), `src/PowerUp.h` (`speedMultiplier`, `scoreMultiplier`) |
 | Spawn cadence, bad-pattern cooldown | `src/WorldGenerator.cpp` (`reset`, `spawn`) |
-| Save format | `SaveSystem::save` / `SaveSystem::load` (versioned with `version=1`) |
+| Save format | `SaveSystem::save` / `SaveSystem::load` (versioned with `version=2`; older `version=1` files without `tutorialDone` load with the tutorial pending and are rewritten as v2 on the next save) |
+| Tutorial steps and distances | `src/GameRun.cpp` (`TUTORIAL_STEPS`, `TUTORIAL_PROMPT_DISTANCE`, `TUTORIAL_X_*`, `setupTutorialWorld`, `updateTutorial`, `finishTutorial`) |
+| Tutorial prompt text | `src/UIManagerOverlays.cpp` (`kTutTitles`, `kTutSubs`, `kTutMarkers`, `kTutColors`, key-token row) |
+| Home screen layout | `src/UIManagerMenus.cpp` (`UIManager::drawHome`) |
 
 After changing any constant covered by a self-test (durations, costs, thresholds, counts), update the matching expectation in `src/SelfTest.cpp` and re-run the suite, the autoplay soak and the tour.
+
+---
+
+## 8. Home screen, tutorial and QA drivers
+
+- **Launch flow:** `Game::State` (`src/Game.h`) begins with `Home`; `ScreenId::Home` is likewise the first enum value in `UIManager.h`. `Game::init()` starts on Home and `Game::setupTour()` also captures it first. `UIManager::drawHome` emits `UiAction::EnterMenu`, which `Game::handleUiResult` handles by playing the click and calling `goTo(State::MainMenu)`. Every other return path (Pause → Menu, Game Over → Menu, sub-screen Esc/Back) goes to `MainMenu` directly. If you add a new state, add it to `State`, `ScreenFor`, the update/render switches and the tour.
+- **Tutorial staging:** `WorldGenerator::beginTutorial()` clears obstacles/pickups, sets `tutorialMode_` and parks `spawnCursor_` far ahead so `update()` skips procedural spawning; `addTutorialObstacle()` / `addTutorialPickup()` push world-space objects with a non-zero `tag` (lesson index + 1); `endTutorial()` removes all tagged objects, leaves other objects alone and sets `spawnCursor_ = SPAWN_X + 420` for a short breather. `Game::startRun()` calls `setupTutorialWorld()` when `forceTutorial_` is set or (`!save_.tutorialDone` and not a tour/autoplay/tutorial-test run).
+- **Editing or adding a lesson:** adjust the `TUTORIAL_*` constants and the tagged objects created in `Game::setupTutorialWorld()` in `GameRun.cpp`, update `updateTutorial()` (including the live-injected lane wall at step index 2 and the dynamic dimension mask at step index 3), bump `TUTORIAL_STEPS`, extend `kTutTitles` / `kTutSubs` / `kTutMarkers` / `kTutColors` and the key-token row in `UIManagerOverlays.cpp`, and update the HUD state fields in `UIManager.h` / `Game::buildHud()`. If the lesson count changes, the tour's tutorial waits (`tutorialCompleteTimer_` thresholds in `GameQa.cpp`), the `--tutorial-test` timeout and the self-test generator checks may need matching updates. Keep lesson objects tagged so `endTutorial()` can remove them.
+- **Save flag:** `SaveData::tutorialDone` lives in `src/Types.h`; `SaveSystem.cpp` reads/writes `tutorialDone=0/1`, `Sanitize` sets `version = 2`. Adding more v2 fields is backward compatible as long as missing keys default cleanly in `load()`.
+- **Settings replay:** `UiAction::ReplayTutorial` (emitted by the Settings button in `UIManagerPanels.cpp`) is handled in `Game::handleUiResult`, which clears `save_.tutorialDone`, saves, and calls `requestNewRun()`.
+- **QA modes (`GameQa.cpp`):**
+  - `--tour`: Home → Main Menu → Runners → Missions → Records → Settings → How to Play → tutorial run (captures `07_tutorial` at ~1.95 s and `08_tutorial_complete` when the banner is fully opaque) → normal run (`09_run_normal`, `10_run_shift`, `11_run_shadow`, `12_run_jump`, `13_run_slide`, `14_run_nearmiss`) → pause (`15_pause`) → game over (`16_gameover`). Tour mode runs with `forceTutorial_` for the tutorial section, `godMode_ = true` and `botEnabled_ = true`, and scripted lane/jump/slide/shift actions in `updateTour`.
+  - `--tutorial-test`: starts a tutorial run (`forceTutorial_ = true`), lets the ordinary bot play with **no** god mode, logs each lesson, fails on death/timeout (40 s) or if `save_.tutorialDone` is false at completion, and returns the exit code from `Game::run()` (`qaExitCode_`).
+  - `--tour`, `--autoplay` and `--tutorial-test` set the raylib `FLAG_WINDOW_HIDDEN` flag and pace themselves with `ClearWindowState(FLAG_VSYNC_HINT)` + `SetTargetFPS(60)` instead of waiting on vertical blank in a hidden (and possibly occluded) window; add the new flag to `hiddenQa` in `Game::init()` if you add another unattended mode. Keep `--save-dir` pointed at a temp folder when running them.

@@ -78,7 +78,7 @@ void ApplyRunToMission(MissionState& m, const RunStats& run) {
 }
 
 void SetDefaultField(SaveData& d, const std::string& key, const std::string& val) {
-    if (key == "version") d.version = StrToInt(val, 1);
+    if (key == "version") d.version = std::max(1, StrToInt(val, 2));
     else if (key == "totalCoins") d.totalCoins = std::max(0, StrToInt(val, 0));
     else if (key == "lifetimeCoins") d.lifetimeCoins = std::max(0, StrToInt(val, 0));
     else if (key == "selectedCharacter") d.selectedCharacter = ClampT(StrToInt(val, 0), 0, CHARACTER_COUNT - 1);
@@ -91,6 +91,7 @@ void SetDefaultField(SaveData& d, const std::string& key, const std::string& val
     else if (key == "totalPrisms") d.totalPrisms = std::max(0, StrToInt(val, 0));
     else if (key == "totalPowerups") d.totalPowerups = std::max(0, StrToInt(val, 0));
     else if (key == "bestCombo") d.bestCombo = std::max(0, StrToInt(val, 0));
+    else if (key == "tutorialDone") d.tutorialDone = StrToInt(val, 0) != 0;
     else if (key == "missionDate") d.missionDate = val;
     else if (key == "unlockedChars") {
         auto parts = Split(val, ',');
@@ -149,7 +150,7 @@ bool ParseInto(const std::string& content, SaveData& data) {
 }
 
 void Sanitize(SaveData& d) {
-    d.version = 1;
+    d.version = 2;
     d.totalCoins = std::max(0, d.totalCoins);
     d.lifetimeCoins = std::max(d.lifetimeCoins, 0);
     d.unlockedChars[0] = true; // Nova is always free
@@ -379,6 +380,7 @@ bool SaveSystem::save(const SaveData& data) const {
     out << "totalPrisms=" << data.totalPrisms << "\n";
     out << "totalPowerups=" << data.totalPowerups << "\n";
     out << "bestCombo=" << data.bestCombo << "\n";
+    out << "tutorialDone=" << (data.tutorialDone ? 1 : 0) << "\n";
     out << "missionDate=" << data.missionDate << "\n";
     for (int i = 0; i < HIGHSCORE_COUNT; ++i) {
         const auto& e = data.highScores[static_cast<size_t>(i)];

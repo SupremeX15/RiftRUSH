@@ -47,8 +47,8 @@ void Game::setupTour() {
     tourDodgeDir_ = 0;
     tourDodgeTimer_ = 0.0f;
     pendingShot_.clear();
-    state_ = State::MainMenu;
-    ui_.beginScreen(ScreenId::MainMenu);
+    state_ = State::Home;
+    ui_.beginScreen(ScreenId::Home);
     audio_.setMusic(MusicTrack::Menu);
     fadePhase_ = 0;
     fadeAlpha_ = 0.0f;
@@ -65,68 +65,119 @@ void Game::updateTour(float dt) {
 
     switch (tourStep_) {
         case 0:
-            stepShot("01_main_menu", 0);
+            stepShot("00_home", 11);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
-                enterState(State::Characters);
+                enterState(State::MainMenu);
                 tourStep_ = 1;
                 tourTimer_ = 1.0f;
             }
             break;
         case 1:
-            stepShot("02_characters", 1);
+            stepShot("01_main_menu", 0);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
-                enterState(State::Missions);
+                enterState(State::Characters);
                 tourStep_ = 2;
                 tourTimer_ = 1.0f;
             }
             break;
         case 2:
-            stepShot("03_missions", 2);
+            stepShot("02_characters", 1);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
-                enterState(State::Records);
+                enterState(State::Missions);
                 tourStep_ = 3;
                 tourTimer_ = 1.0f;
             }
             break;
         case 3:
-            stepShot("04_records", 3);
+            stepShot("03_missions", 2);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
-                enterState(State::Settings);
+                enterState(State::Records);
                 tourStep_ = 4;
                 tourTimer_ = 1.0f;
             }
             break;
         case 4:
-            stepShot("05_settings", 4);
+            stepShot("04_records", 3);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
-                enterState(State::HowTo);
+                enterState(State::Settings);
                 tourStep_ = 5;
                 tourTimer_ = 1.0f;
             }
             break;
         case 5:
+            stepShot("05_settings", 4);
+            tourTimer_ -= dt;
+            if (tourTimer_ <= 0.0f) {
+                enterState(State::HowTo);
+                tourStep_ = 6;
+                tourTimer_ = 1.0f;
+            }
+            break;
+        case 6:
             stepShot("06_how_to", 5);
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
                 enterState(State::MainMenu);
-                tourStep_ = 6;
+                tourStep_ = 7;
                 tourTimer_ = 0.8f;
             }
             break;
-        case 6:
+        case 7:
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.0f) {
+                // First-run guided tutorial: capture the contextual "obstacle ahead" prompt and the completion
+                // banner, then restart and move on to the regular gameplay captures.
                 fadePhase_ = 0;
                 fadeAlpha_ = 0.0f;
                 pending_ = nullptr;
                 tourFlags_ = 0;
                 tourRunTime_ = 0.0f;
                 pendingShot_.clear();
+                forceTutorial_ = true;
+                startRun();
+                tourStep_ = 20;
+                tourTimer_ = 0.0f;
+            }
+            break;
+        case 20:
+            tourRunTime_ += dt;
+            if (!(tourFlags_ & (1 << 9)) && tourRunTime_ >= 1.95f && pendingShot_.empty()) {
+                scheduleShot("07_tutorial");
+                tourFlags_ |= (1 << 9);
+            }
+            // The bot clears the lesson sequence (tour mode is invulnerable), so the completion banner appears
+            // once the final lesson is cleared. The banner fades in over ~0.35 s and counts down from 3.4 s, so
+            // capture it once it is fully opaque, then start the normal run.
+            if (!(tourFlags_ & (1 << 12)) && tutorialCompleteTimer_ > 0.0f && tutorialCompleteTimer_ <= 3.05f &&
+                pendingShot_.empty()) {
+                scheduleShot("08_tutorial_complete");
+                tourFlags_ |= (1 << 12);
+            }
+            if ((tourFlags_ & (1 << 12)) && pendingShot_.empty()) {
+                fadePhase_ = 0;
+                fadeAlpha_ = 0.0f;
+                pending_ = nullptr;
+                tourFlags_ = 0;
+                tourRunTime_ = 0.0f;
+                pendingShot_.clear();
+                forceTutorial_ = false;
+                startRun();
+                tourStep_ = 10;
+                tourTimer_ = 0.0f;
+            } else if (tourRunTime_ >= 18.0f && pendingShot_.empty()) {
+                // Safety valve: never leave the tour stuck if the tutorial somehow cannot complete.
+                fadePhase_ = 0;
+                fadeAlpha_ = 0.0f;
+                pending_ = nullptr;
+                tourFlags_ = 0;
+                tourRunTime_ = 0.0f;
+                pendingShot_.clear();
+                forceTutorial_ = false;
                 startRun();
                 tourStep_ = 10;
                 tourTimer_ = 0.0f;
@@ -138,7 +189,7 @@ void Game::updateTour(float dt) {
             tourRunTime_ += dt;
             const int F = tourFlags_;
             if (!(F & 1) && tourRunTime_ >= 1.25f && pendingShot_.empty()) {
-                scheduleShot("07_run_normal");
+                scheduleShot("09_run_normal");
                 tourFlags_ |= 1;
             }
             if (!(F & (1 << 6)) && tourRunTime_ >= 2.35f && shift_.checkReady() == ShiftFailure::None && pendingShot_.empty()) {
@@ -146,12 +197,12 @@ void Game::updateTour(float dt) {
                 tourFlags_ |= (1 << 6);
             }
             if ((tourFlags_ & (1 << 6)) && !(F & (1 << 1)) && shift_.transitionKick() > 0.42f && pendingShot_.empty()) {
-                scheduleShot("08_run_shift");
+                scheduleShot("10_run_shift");
                 tourFlags_ |= (1 << 1);
             }
             if ((tourFlags_ & (1 << 6)) && !(F & (1 << 2)) && shift_.blend() > 0.985f && tourRunTime_ >= 3.85f &&
                 pendingShot_.empty()) {
-                scheduleShot("09_run_shadow");
+                scheduleShot("11_run_shadow");
                 tourFlags_ |= (1 << 2);
             }
             // --- scripted near miss ---
@@ -274,7 +325,7 @@ void Game::updateTour(float dt) {
             // chosen runway stays clear for the whole pose plus a reaction margin. tourLaneWish_ pins the runway
             // only while the pose is being set up / held; the wish is dropped as soon as the shot is scheduled.
             if ((tourFlags_ & (1 << 2)) && !(F & (1 << 3)) && tourRunTime_ < 9.8f &&
-                tourNearState_ == 0 && tourDodgeTimer_ <= 0.0f) {
+                shift_.transitionKick() <= 0.02f && tourNearState_ == 0 && tourDodgeTimer_ <= 0.0f) {
                 float c = 0.0f;
                 const int lane = bestLaneFor(c);
                 const float need = sp * 0.70f + 45.0f;
@@ -292,16 +343,16 @@ void Game::updateTour(float dt) {
                 }
             }
             if (!(F & (1 << 5)) && combo_ >= 1 && pendingShot_.empty() && tourRunTime_ >= 4.0f) {
-                scheduleShot("12_run_nearmiss");
+                scheduleShot("14_run_nearmiss");
                 tourFlags_ |= (1 << 5);
             }
             if (!(F & (1 << 3)) && !player_.grounded() && player_.jumpOffset() > 64.0f && pendingShot_.empty()) {
-                scheduleShot("10_run_jump");
+                scheduleShot("12_run_jump");
                 tourFlags_ |= (1 << 3);
                 tourLaneWish_ = -1;
             }
             if ((tourFlags_ & (1 << 3)) && !(F & (1 << 4)) && tourRunTime_ < 9.8f &&
-                tourNearState_ == 0 && tourDodgeTimer_ <= 0.0f) {
+                shift_.transitionKick() <= 0.02f && tourNearState_ == 0 && tourDodgeTimer_ <= 0.0f) {
                 float c = 0.0f;
                 const int lane = bestLaneFor(c);
                 const float need = sp * 0.66f + 45.0f;
@@ -319,7 +370,7 @@ void Game::updateTour(float dt) {
                 }
             }
             if ((tourFlags_ & (1 << 3)) && !(F & (1 << 4)) && player_.sliding() && pendingShot_.empty()) {
-                scheduleShot("11_run_slide");
+                scheduleShot("13_run_slide");
                 tourFlags_ |= (1 << 4);
                 tourLaneWish_ = -1;
             }
@@ -361,7 +412,7 @@ void Game::updateTour(float dt) {
         case 11: {
             tourTimer_ -= dt;
             if (tourTimer_ <= 0.32f && !(tourFlags_ & (1 << 8))) {
-                scheduleShot("13_pause");
+                scheduleShot("15_pause");
                 tourFlags_ |= (1 << 8);
             }
             if (tourTimer_ <= 0.0f && pendingShot_.empty()) {
@@ -376,7 +427,7 @@ void Game::updateTour(float dt) {
             if (state_ == State::GameOver) {
                 tourTimer_ += dt;
                 if (tourTimer_ >= 1.3f && !(tourFlags_ & (1 << 10)) && pendingShot_.empty()) {
-                    scheduleShot("14_gameover");
+                    scheduleShot("16_gameover");
                     tourFlags_ |= (1 << 10);
                 }
                 if (tourTimer_ >= 1.6f && pendingShot_.empty()) {
@@ -476,6 +527,53 @@ void Game::logAutoplayProgress(bool finalSummary) {
                 autoTotalNearMisses_, autoTotalShifts_, autoTotalPrisms_, autoTotalPowerups_, autoTotalDistance_,
                 autoMaxDistance_, autoBestScore_, autoMaxCombo_, envCount, ENV_COUNT, avgFps, minFps);
     std::fflush(stdout);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Guided tutorial end-to-end check (--tutorial-test): the ordinary bot plays the lesson sequence without
+// invulnerability. Exit code 0 means every lesson was cleared and the completion state was persisted.
+// ---------------------------------------------------------------------------------------------------------------
+
+void Game::updateTutorialTest(float dt) {
+    if (!opt_.tutorialTest || done_) return;
+    tutorialTestTime_ += dt;
+
+    if (tutorialActive_ && tutorialStep_ != tutorialTestLastStep_) {
+        tutorialTestLastStep_ = tutorialStep_;
+        std::printf("[TUTORIAL-TEST] lesson %d active at t=%.2f s (dist=%.0f m)\n", tutorialStep_ + 1, tutorialTestTime_,
+                    stats_.distanceMeters);
+        std::fflush(stdout);
+    }
+    if (dead_) {
+        std::printf("[TUTORIAL-TEST] FAIL: runner died at t=%.2f s during lesson %d (dist=%.0f m)\n", tutorialTestTime_,
+                    tutorialStep_ + 1, stats_.distanceMeters);
+        std::fflush(stdout);
+        tutorialTestFailed_ = true;
+        qaExitCode_ = 1;
+        done_ = true;
+        return;
+    }
+    if (!tutorialActive_ && tutorialCompleteTimer_ > 0.0f) {
+        const bool flagOk = save_.tutorialDone;
+        flushSave();
+        std::printf("[TUTORIAL-TEST] PASS: tutorial completed at t=%.2f s, dist=%.0f m, coins=%d, tutorialDone=%d\n",
+                    tutorialTestTime_, stats_.distanceMeters, stats_.coins, flagOk ? 1 : 0);
+        std::fflush(stdout);
+        if (!flagOk) {
+            tutorialTestFailed_ = true;
+            qaExitCode_ = 1;
+        }
+        done_ = true;
+        return;
+    }
+    if (tutorialTestTime_ >= 40.0f) {
+        std::printf("[TUTORIAL-TEST] FAIL: timed out at t=%.2f s (lesson %d, tutorialActive=%d, dead=%d)\n",
+                    tutorialTestTime_, tutorialStep_ + 1, tutorialActive_ ? 1 : 0, dead_ ? 1 : 0);
+        std::fflush(stdout);
+        tutorialTestFailed_ = true;
+        qaExitCode_ = 1;
+        done_ = true;
+    }
 }
 
 } // namespace rr

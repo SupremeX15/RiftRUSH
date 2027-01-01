@@ -12,6 +12,7 @@ namespace rr {
 
 enum class UiAction {
     None,
+    EnterMenu,
     Play,
     OpenCharacters,
     OpenMissions,
@@ -28,7 +29,8 @@ enum class UiAction {
     Restart,
     MainMenu,
     SettingsChanged,
-    ToggleFullscreen
+    ToggleFullscreen,
+    ReplayTutorial
 };
 
 struct UiResult {
@@ -47,6 +49,7 @@ enum class ScreenId {
     Playing,
     Paused,
     GameOver,
+    Home,
     Boot
 };
 
@@ -69,6 +72,17 @@ struct HUDState {
     float envProgress = 0.0f;     // progress through current environment section 0..1
     PowerUpManager powerups;
     int characterIndex = 0;
+
+    // First-run guided tutorial overlay
+    bool tutorialActive = false;
+    int tutorialStep = 0;          // 0..tutorialStepCount-1 (or count when finished)
+    int tutorialStepCount = 5;
+    bool tutorialPrompt = false;   // true while a hazard for the current step is in range
+    float tutorialSuccess = 0.0f;  // 1 -> 0 flash after clearing a step
+    float tutorialComplete = 0.0f; // seconds left on the completion banner
+    bool tutorialMarker = false;   // world-space beacon above the upcoming hazard
+    float tutorialMarkerX = 0.0f;
+    float tutorialMarkerY = 0.0f;
 };
 
 struct GameOverInfo {
@@ -104,6 +118,7 @@ public:
     void pushToast(const std::string& title, const std::string& subtitle, Color color, float life = 3.6f);
     void drawToasts();
 
+    UiResult drawHome(const SaveData& save, float time);
     UiResult drawMainMenu(const SaveData& save, float time);
     UiResult drawCharacterSelect(SaveData& save, float time);
     UiResult drawMissions(SaveData& save, float time);

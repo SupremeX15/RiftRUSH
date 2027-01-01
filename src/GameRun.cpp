@@ -17,6 +17,15 @@ constexpr float MAGNET_RANGE = 300.0f;
 constexpr float DEATH_SEQUENCE_TIME = 1.05f;
 constexpr float TARGET_DISTANCE_FOR_MAX_DIFFICULTY = 1500.0f;
 
+// Guided first-run tutorial: five hand-placed lessons spaced ~1000 px apart on the opening runway.
+constexpr int TUTORIAL_STEPS = 5;
+constexpr float TUTORIAL_PROMPT_DISTANCE = 820.0f; // hazard is ~1.3 s ahead when its prompt appears
+constexpr float TUTORIAL_X_JUMP = 1850.0f;
+constexpr float TUTORIAL_X_SLIDE = 2900.0f;
+constexpr float TUTORIAL_X_LANE = 3950.0f;
+constexpr float TUTORIAL_X_SHIFT = 5000.0f;
+constexpr float TUTORIAL_X_DASH = 6050.0f;
+
 struct BotEvent {
     float x = 0.0f;
     bool blocking = false;
@@ -38,9 +47,14 @@ void Game::startRun() {
     player_.reset();
     particles_.reset();
 
+    // First-ever run (or an explicit Replay Tutorial): drive the hand-authored lesson sequence.
+    const bool tutorialWanted =
+        forceTutorial_ || (!save_.tutorialDone && !opt_.tour && !opt_.autoplay && !opt_.tutorialTest);
+    forceTutorial_ = false;
+
     // Deterministic seeds for QA drivers; varied seeds for human sessions.
     unsigned int seed = opt_.seed;
-    if (opt_.tour || opt_.autoplay) {
+    if (opt_.tour || opt_.autoplay || opt_.tutorialTest) {
         seed = opt_.seed + static_cast<unsigned int>(sessionRuns_) * 7919u;
     } else {
         seed = static_cast<unsigned int>(std::random_device{}()) ^ (static_cast<unsigned int>(sessionRuns_) * 2654435761u) ^
@@ -63,7 +77,15 @@ void Game::startRun() {
     envFade_ = 1.0f;
     envPoolCount_ = std::max(1, SaveSystem::unlockedEnvironmentCount(save_));
     envProgress_ = 0.0f;
-    hintTimer_ = 6.0f;
+    tutorialActive_ = tutorialWanted;
+    tutorialStep_ = 0;
+    tutorialLaneWallSpawned_ = false;
+    tutorialShiftWallConfigured_ = false;
+    tutorialSuccessTimer_ = 0.0f;
+    tutorialCompleteTimer_ = 0.0f;
+    tutorialPromptVisible_ = false;
+    tutorialMarkerOn_ = false;
+    hintTimer_ = tutorialActive_ ? 0.0f : 6.0f;
     dead_ = false;
     deathTimer_ = 0.0f;
     trauma_ = 0.0f;
@@ -73,7 +95,7 @@ void Game::startRun() {
     godMode_ = opt_.god || opt_.tour; // the screenshot tour cannot afford an early bot death; it triggers its own
     gameOverInfo_ = GameOverInfo();
 
-    botEnabled_ = opt_.autoplay || opt_.tour;
+    botEnabled_ = opt_.autoplay || opt_.tour || opt_.tutorialTest;
     botJumpHold_ = 0.0f;
     botSlideHold_ = 0.0f;
     botShiftTimer_ = 2.6f;
@@ -87,9 +109,152 @@ void Game::startRun() {
     tourDodgeDir_ = 0;
     tourDodgeTimer_ = 0.0f;
 
+    if (tutorialActive_) setupTutorialWorld();
+
     state_ = State::Playing;
     ui_.beginScreen(ScreenId::Playing);
     audio_.setMusic(MusicTrack::Normal);
+}
+
+void Game::setupTutorialWorld() {
+    world_.beginTutorial();
+    // Step 1 (jump) / step 2 (slide): every runway is blocked so the prompted action is always required.
+    for (int lane = 0; lane < LANE_COUNT; ++lane) {
+        world_.addTutorialObstacle(ObstacleType::LowBarrier, TUTORIAL_X_JUMP, lane, DIM_BOTH, 1);
+        world_.addTutorialObstacle(ObstacleType::LaserGate, TUTORIAL_X_SLIDE, lane, DIM_BOTH, 2);
+        // Step 4 (reality shift): a wall spanning every runway; its active dimension is fixed to the
+        // runner's current reality when the step begins, so shifting Reality always phases through it.
+        world_.addTutorialObstacle(ObstacleType::Monolith, TUTORIAL_X_SHIFT, lane, DIM_NORMAL, 4);
+    }
+    // Step 3 (change runway) is injected live by updateTutorial() in whichever runway the runner occupies.
+    // Step 5 (dash) has no hazard: a bonus coin line at TUTORIAL_X_DASH invites a Phase Dash.
+
+    // Jump arc over the first barrier, on the starting runway.
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_JUMP - 46.0f, 0, DIM_BOTH, 64.0f);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_JUMP, 0, DIM_BOTH, 112.0f);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_JUMP + 46.0f, 0, DIM_BOTH, 64.0f);
+    world_.addTutorialPickup(PickupType::EnergyFragment, TUTORIAL_X_JUMP + 260.0f, 0, DIM_BOTH);
+    // Low coins through the slide.
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_SLIDE - 70.0f, 0, DIM_BOTH, 20.0f);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_SLIDE, 0, DIM_BOTH, 20.0f);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_SLIDE + 70.0f, 0, DIM_BOTH, 20.0f);
+    // Coins on the middle runway after the monolith, inviting the lane change.
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_LANE - 60.0f, 1, DIM_BOTH);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_LANE, 1, DIM_BOTH);
+    world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_LANE + 60.0f, 1, DIM_BOTH);
+    // Shadow prisms behind the rift wall, visible only after shifting Reality.
+    world_.addTutorialPickup(PickupType::ShadowPrism, TUTORIAL_X_SHIFT + 110.0f, 1, DIM_SHADOW);
+    world_.addTutorialPickup(PickupType::ShadowPrism, TUTORIAL_X_SHIFT + 175.0f, 1, DIM_SHADOW);
+    world_.addTutorialPickup(PickupType::ShadowPrism, TUTORIAL_X_SHIFT + 240.0f, 1, DIM_SHADOW);
+    // Dash bonus coins across every runway.
+    for (int lane = 0; lane < LANE_COUNT; ++lane) {
+        world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_DASH - 56.0f, lane, DIM_BOTH, 58.0f);
+        world_.addTutorialPickup(PickupType::Coin, TUTORIAL_X_DASH + 56.0f, lane, DIM_BOTH, 58.0f);
+    }
+}
+
+void Game::updateTutorial(float dt, bool dashStarted) {
+    tutorialSuccessTimer_ = std::max(0.0f, tutorialSuccessTimer_ - dt);
+    tutorialCompleteTimer_ = std::max(0.0f, tutorialCompleteTimer_ - dt);
+    tutorialMarkerOn_ = false;
+    if (!tutorialActive_) return;
+
+    // Runway-anchored X (ignores the temporary Phase Dash forward offset).
+    const float px = player_.worldX() - player_.dashOffset();
+
+    // ---- live setup for steps whose hazard depends on the runner's state ----
+    if (tutorialStep_ == 2 && !tutorialLaneWallSpawned_) {
+        tutorialLaneWallSpawned_ = true;
+        const float wallLead = (TUTORIAL_X_LANE - TUTORIAL_X_SLIDE) + 50.0f;
+        world_.addTutorialObstacle(ObstacleType::Monolith, px + wallLead, player_.targetLane(), DIM_BOTH, 3);
+    }
+    if (tutorialStep_ == 3 && !tutorialShiftWallConfigured_) {
+        tutorialShiftWallConfigured_ = true;
+        const int mask = shift_.dimensionBit();
+        for (Obstacle& o : world_.obstacles())
+            if (o.tag == 4) o.dimMask = mask;
+    }
+    if (tutorialStep_ >= TUTORIAL_STEPS) {
+        finishTutorial(false);
+        return;
+    }
+
+    const int step = tutorialStep_;
+    if (step == TUTORIAL_STEPS - 1) {
+        // Step 5: dash through a safe bonus coin line. No hazard - dashing when prompted (or simply
+        // reaching the line) clears the tutorial.
+        const float targetX = TUTORIAL_X_DASH - stats_.distanceMeters / METERS_PER_PIXEL;
+        const float dx = targetX - px;
+        tutorialPromptVisible_ = (dx > -40.0f && dx <= TUTORIAL_PROMPT_DISTANCE);
+        if (tutorialPromptVisible_) {
+            tutorialMarkerOn_ = true;
+            tutorialMarkerX_ = targetX;
+            const int lane = ClampT(player_.currentLane(), 0, LANE_COUNT - 1);
+            tutorialMarkerY_ = LANE_GROUND[lane] - 136.0f * LANE_SCALE[lane];
+        }
+        if ((dashStarted && tutorialPromptVisible_) || dx < -40.0f) {
+            tutorialSuccessTimer_ = 0.85f;
+            audio_.play(Sfx::ComboUp, 0.9f);
+            ++tutorialStep_;
+            tutorialPromptVisible_ = false;
+            tutorialMarkerOn_ = false;
+            finishTutorial(false);
+        }
+        return;
+    }
+
+    const int tag = step + 1;
+    bool any = false;
+    bool passed = true;
+    float nearestDx = 1e9f;
+    int nearestLane = 0;
+    for (const Obstacle& o : world_.obstacles()) {
+        if (o.tag != tag) continue;
+        any = true;
+        const float dx = o.x - px;
+        if (dx > -40.0f) {
+            passed = false;
+            if (dx > 0.0f && dx < nearestDx) {
+                nearestDx = dx;
+                nearestLane = o.lane;
+            }
+        }
+    }
+    if (!any) passed = true;
+
+    tutorialPromptVisible_ = !passed && nearestDx <= TUTORIAL_PROMPT_DISTANCE;
+    if (tutorialPromptVisible_) {
+        tutorialMarkerOn_ = true;
+        tutorialMarkerX_ = px + nearestDx;
+        const int lane = ClampT(nearestLane, 0, LANE_COUNT - 1);
+        tutorialMarkerY_ = LANE_GROUND[lane] - 148.0f * LANE_SCALE[lane];
+    }
+    if (passed) {
+        tutorialSuccessTimer_ = 0.85f;
+        audio_.play(Sfx::ComboUp, 0.9f);
+        ++tutorialStep_;
+        tutorialPromptVisible_ = false;
+        tutorialMarkerOn_ = false;
+        if (tutorialStep_ >= TUTORIAL_STEPS) finishTutorial(false);
+    }
+}
+
+void Game::finishTutorial(bool skipped) {
+    if (!tutorialActive_) return;
+    tutorialActive_ = false;
+    tutorialPromptVisible_ = false;
+    tutorialMarkerOn_ = false;
+    tutorialSuccessTimer_ = 0.0f;
+    world_.endTutorial();
+    if (!skipped) {
+        tutorialCompleteTimer_ = 3.4f;
+        audio_.play(Sfx::Achievement);
+    }
+    if (!save_.tutorialDone) {
+        save_.tutorialDone = true;
+        saveDirty_ = true;
+        saveDelay_ = 0.15f;
+    }
 }
 
 void Game::readPlayerInput(PlayerInput& in) {
@@ -832,6 +997,7 @@ void Game::updateRun(float dt) {
     processPickups(dt);
     processObstacles(dt);
     if (dead_) return;
+    updateTutorial(dt, ev.dashStarted);
     emitAmbient(dt);
 
     trauma_ = std::max(0.0f, trauma_ - dt * 1.9f);
@@ -860,6 +1026,15 @@ HUDState Game::buildHud() const {
     h.envProgress = envProgress_;
     h.powerups = powerups_;
     h.characterIndex = ClampT(save_.selectedCharacter, 0, CHARACTER_COUNT - 1);
+    h.tutorialActive = tutorialActive_;
+    h.tutorialStep = tutorialStep_;
+    h.tutorialStepCount = TUTORIAL_STEPS;
+    h.tutorialPrompt = tutorialPromptVisible_;
+    h.tutorialSuccess = Clamp01(tutorialSuccessTimer_ / 0.85f);
+    h.tutorialComplete = tutorialCompleteTimer_;
+    h.tutorialMarker = tutorialMarkerOn_;
+    h.tutorialMarkerX = tutorialMarkerX_;
+    h.tutorialMarkerY = tutorialMarkerY_;
     return h;
 }
 

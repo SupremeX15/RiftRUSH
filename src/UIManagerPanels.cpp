@@ -175,8 +175,11 @@ UiResult UIManager::drawSettings(SaveData& save, float time) {
     if (toggle(421, {rx, ry, rw, rh}, "SHOW FPS", save.settings.showFps, Pal::Cyan)) res.action = UiAction::SettingsChanged;
     ry += rh;
     if (toggle(422, {rx, ry, rw, rh}, "FULLSCREEN", save.settings.fullscreen, Pal::Magenta)) res.action = UiAction::SettingsChanged;
+    ry += rh + 2.0f;
+    if (button(423, {rx, ry, rw, 44.0f}, "REPLAY TUTORIAL", Pal::Gold, false, time, true, 20.0f))
+        res.action = UiAction::ReplayTutorial;
 
-    textCentered(a.Body(), "Settings are saved automatically with your profile.", SCREEN_W * 0.5f, p.y + p.height - 40.0f, 17.0f,
+    textCentered(a.Body(), "Settings are saved automatically with your profile.", SCREEN_W * 0.5f, p.y + p.height - 34.0f, 16.5f,
                  Pal::Muted, 0.6f);
 
     UiResult back = backButton(430, time, 630.0f);
@@ -267,8 +270,8 @@ UiResult UIManager::drawHowToPlay(float time) {
 
     UiResult back = backButton(450, time, 622.0f);
     if (back.any()) res = back;
-    textCentered(a.Body(), "Tip: you can dash through hazards while Phase Dash is active - the dash reaches the far lane but returns to your runway.",
-                 SCREEN_W * 0.5f + 40.0f, 640.0f, 15.0f, A(Pal::Muted, 0.8f), 0.3f);
+    textCentered(a.Body(), "Your first run is a guided tutorial: follow the prompts to jump, slide, change runway, shift reality and dash.  TAB skips it.",
+                 SCREEN_W * 0.5f, 640.0f, 15.0f, A(Pal::Muted, 0.85f), 0.3f);
     return res;
 }
 

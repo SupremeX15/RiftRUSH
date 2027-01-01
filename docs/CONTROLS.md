@@ -14,6 +14,7 @@ All controls work with a keyboard, and every menu is also fully usable with the 
 | Phase Dash | `Left Shift` or `Right Shift` | 0.26 s forward burst (168 px) with brief invulnerability; 1.65 s cooldown. The runner slides back to their runway after the burst. |
 | Pause | `Esc` or `P` | Opens the pause overlay. |
 | Instant restart | `R` | Restarts the run immediately, also while paused. |
+| Skip the guided tutorial | `TAB` | Only while a first-run (or replayed) tutorial lesson is active; marks the tutorial done and resumes normal play. |
 
 **Useful interactions**
 
@@ -38,6 +39,30 @@ All controls work with a keyboard, and every menu is also fully usable with the 
 | Restart immediately | **RESTART** button | `Enter`, `Space`, or `R` |
 | Return to Main Menu | **MAIN MENU** button | `Esc` |
 
+## Guided tutorial (first play)
+
+The first time you play on a profile (or after **Settings → REPLAY TUTORIAL**), the run starts with a short guided sequence instead of procedural patterns. A prompt panel at the top of the HUD names the upcoming hazard (`OBSTACLE AHEAD`, `LOW BEAM AHEAD`, `WALL AHEAD`, `RIFT WALL AHEAD`, `FINAL TEST`) and shows the key to press, and a glowing beacon marks the hazard in the world:
+
+| Lesson | Prompt | What to do |
+|---|---|---|
+| 1 / 5 | `PRESS SPACE TO JUMP` | Hold or tap jump to clear the low barrier spanning the track. `W`, `↑` and `Space` all work. |
+| 2 / 5 | `PRESS S TO SLIDE` | Slide under the laser gate; coins are placed low behind it. |
+| 3 / 5 | `PRESS A OR D TO CHANGE RUNWAY` | Move off the runway with the monolith (it is injected on your current runway). |
+| 4 / 5 | `PRESS E TO SHIFT REALITY` | The monolith spans all runways and exists in the realm you are currently in; shift to the other realm to leave it behind. |
+| 5 / 5 | `PRESS LEFT SHIFT TO PHASE DASH` | Dash through the bonus coin line to finish. |
+
+Clearing each hazard (or starting the dash) fills the green success sweep and advances; after lesson 5 the **TUTORIAL COMPLETE** banner appears and the flag is saved. `TAB` skips at any point. Procedural spawning resumes a few seconds after the tutorial ends. Dying before finishing leaves the tutorial pending for the next run.
+
+## Home screen
+
+The Home screen is shown once at launch, before the Main Menu:
+
+| Action | Mouse | Keyboard |
+|---|---|---|
+| Continue to Main Menu | Left click anywhere (after the 0.45 s guard) or **ENTER THE RIFT** | Any key (after the 0.45 s guard) |
+
+The Main Menu, Pause, Game Over and all sub-screens return to the **Main Menu**, never back to Home.
+
 ## Menus
 
 ### Main Menu
@@ -60,6 +85,7 @@ Menu entries: **PLAY**, **RUNNERS**, **MISSIONS**, **RECORDS**, **SETTINGS**, **
 - **Settings:**
   - Drag or click on the **MASTER VOLUME**, **MUSIC VOLUME** and **SFX VOLUME** sliders (0–100%).
   - Click **SCREEN SHAKE**, **SHOW FPS** and **FULLSCREEN** to toggle them.
+  - Click **REPLAY TUTORIAL** to reset the tutorial flag and start a guided tutorial run immediately.
   - Changes apply immediately and are saved to your profile.
 - **How to Play:** informational reference; **< BACK** or `Esc` returns.
 
@@ -81,9 +107,10 @@ These flags are optional and intended for testing; normal play needs none of the
 | `--self-test [--verbose]` | Runs the headless test suite and exits (exit code 0 = all passed). |
 | `--autoplay [--run-seconds N] [--seed N]` | A bot plays the game unattended for the given wall-clock duration, logs statistics, and exits. |
 | `--god` | Invulnerable runner (works with `--autoplay`/`--tour` or manual play). |
-| `--tour [--shot-dir PATH]` | Scripted tour of every screen; writes 14 PNGs (default `docs\screenshots`) and exits. |
+| `--tour [--shot-dir PATH]` | Scripted tour of Home, menus, tutorial, gameplay, pause and game over; writes 17 PNGs (default `docs\screenshots`) and exits. |
+| `--tutorial-test` | Bot plays the guided tutorial without invulnerability; exits 0 only if every lesson is cleared without dying and `tutorialDone` is persisted. |
 | `--save-dir PATH` | Uses `PATH\save.dat` instead of `%APPDATA%\RiftRush\save.dat`. |
 | `--uncapped` | Disables VSync / the 60 FPS cap for performance measurement. |
 | `--help` | Prints the flag list. |
 
-In `--autoplay` and `--tour`, the bot also uses `R`/`Enter`-equivalent restarts automatically; see [TESTING.md](TESTING.md). Those two modes pace themselves with a 60 FPS timer instead of VSync, so they keep running even when another window covers the game; normal play keeps VSync enabled.
+In `--autoplay` and `--tour`, the bot also uses `R`/`Enter`-equivalent restarts automatically; see [TESTING.md](TESTING.md). `--autoplay`, `--tour` and `--tutorial-test` run in a hidden window and pace themselves with a 60 FPS frame timer instead of VSync, so they complete reliably even when another window covers the game; normal play keeps VSync enabled and shows the window.

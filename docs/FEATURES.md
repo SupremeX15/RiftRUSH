@@ -20,6 +20,17 @@ This is the itemised list of what is actually implemented in the shipped build. 
 | Scoring | Distance (1 point per 20 px at x1), coins +15, energy fragments +10, Shadow Prisms +150, power-ups +50, near misses 50 × multiplier; Score X2 doubles all points gained while active. |
 | Health / death | One hit ends the run unless a Shield absorbs it or the runner is dashing/invulnerable. Death triggers a 1.05 s sequence (heavy shake, hit flash, "SIGNAL LOST" text, burst/ring particles, slowed world animation, game-over SFX), then Game Over. |
 
+## 1b. Guided first-run tutorial
+
+| Feature | Implementation |
+|---|---|
+| Trigger | First run on a profile with `tutorialDone=false` (fresh save or upgraded v1 save). `TAB` skips; dying before completion keeps it pending; `Settings → REPLAY TUTORIAL` clears the flag and starts a fresh tutorial run. Tour/autoplay skip it deliberately. |
+| Lesson staging | `WorldGenerator::beginTutorial()` clears the track and pauses procedural spawning; five lessons are laid out as tagged objects (`tag` 1–5) at fixed distances on the live scrolling world. `endTutorial()` removes leftover tagged lessons and resumes procedural generation after a ~2.7 s breather. |
+| Lessons | 1 Jump over a 3-lane `LowBarrier` + coin arc + energy fragment (`Space`); 2 Slide under a 3-lane `LaserGate` + low coins (`S`); 3 Lane-change around a `Monolith` injected on the player's current lane + coins (`A`/`D`); 4 Reality Shift past a 3-lane `Monolith` whose dimension mask is set to the dimension the player is in at the start of the lesson, plus Shadow Prisms behind it (`E`); 5 Phase Dash through a bonus coin line (`Left Shift`). |
+| Completion rule | Lessons 1–4 complete when all tagged hazards in that lesson pass behind the runner (`dx <= -40`); lesson 5 completes when a dash starts during the prompt or its coin line passes. Each success triggers a 0.85 s green sweep and combo-up SFX. |
+| Presentation | Top prompt panel (lesson counter `n / 5`, step dots, `TAB SKIP`, keycap-token prompt, hazard title `OBSTACLE AHEAD` / `LOW BEAM AHEAD` / `WALL AHEAD` / `RIFT WALL AHEAD` / `FINAL TEST`, explanation line), world-space beacon (glow, ring, chevrons, marker pill `JUMP!` / `SLIDE!` / `DODGE!` / `SHIFT!` / `DASH!`) over the nearest current hazard, colour-coded per lesson (cyan / gold / violet / magenta / green), quiet `TUTORIAL n/5  TAB SKIP` chip between prompts, 3.4 s `TUTORIAL COMPLETE` banner; normal early-run hint strip is suppressed during the tutorial. |
+| Persistence | Completing (or skipping) sets `SaveData::tutorialDone = true`, saved (`version=2`, `tutorialDone=1`). Legacy `version=1` saves without the key load with the tutorial pending and are rewritten as v2 on the next save. |
+
 ## 2. Reality Shift
 
 - Two dimensions: **Normal** (`DIM_NORMAL`) and **Shadow** (`DIM_SHADOW`); some objects exist in both (`DIM_BOTH`).
@@ -83,18 +94,19 @@ Re-collecting a timed power-up refreshes it without exceeding its normal duratio
   - if the primary file is corrupt/unreadable, the `.bak` backup is loaded and a warning is logged,
   - missing file → clean default profile; missing directories are created on save,
   - debounced saves (0.05–0.4 s after a change) plus an immediate flush when a run ends and on exit,
-  - stores coins (wallet + lifetime), selected/unlocked runners, best score/distance, top-5 high scores, career totals, settings, missions and achievements.
+  - stores coins (wallet + lifetime), selected/unlocked runners, best score/distance, top-5 high scores, career totals, settings, missions, achievements and `tutorialDone` (format v2; v1 files load cleanly with the tutorial pending and are upgraded on the next save).
 - **Records screen** shows the top-5 table (rank, score, distance, runner, date), all achievements with progress bars, and lifetime totals (runs, distance, coins, near misses, shifts, power-ups).
 
 ## 6. UI / screens
 
+- **Home** (first screen at launch): animated RIFT RUSH emblem and title, tagline, three feature pills, **ENTER THE RIFT** button, pulsing `CLICK OR PRESS ANY KEY` hint, footer chip (new-runner tutorial note or returning-player stats: best score, coins, runs). Click or any key (after a 0.45 s guard) enters the Main Menu; menu music plays. All returns from Pause, Game Over and sub-screens land on the Main Menu, not Home.
 - **Main Menu**: animated emblem + "RIFT RUSH" wordmark, tagline, profile strip (best score, coins, runners unlocked), 7 menu entries (PLAY, RUNNERS, MISSIONS, RECORDS, SETTINGS, HOW TO PLAY, QUIT), live animated runner on the preview runway, keyboard + mouse navigation, mission-ready indicator.
 - **Runners**: four preview cards with live runner animation, lock icon and "NEED n MORE COINS" for unaffordable locked runners, UNLOCK / SELECT buttons, coin wallet panel.
 - **Missions**: three mission cards with index medallions, description, progress bar and values, reward chip, CLAIM / IN PROGRESS state, explanatory footer.
 - **Records**: high-score table with empty state, achievements list with unlock ticks and progress, lifetime totals strip.
-- **Settings**: functional Master/Music/SFX volume sliders with percentage readouts, Screen Shake, Show FPS, Fullscreen toggles (all wired to live systems and saved).
-- **How to Play**: controls keycap list + field guide covering Reality Shift, hazards & scoring, and the five power-ups.
-- **HUD** (in-run): score, best/NEW BEST, distance chip, dimension pill (dimension + environment name) with environment progress bar, coin counter, pause button, active power-up badges with countdown rings, combo meter, Reality Shift energy bar with cost marker/status/HINTS, Phase Dash cooldown bar, key reminder pill for the first seconds, transition banner.
+- **Settings**: functional Master/Music/SFX volume sliders with percentage readouts, Screen Shake, Show FPS, Fullscreen toggles (all wired to live systems and saved), and a **REPLAY TUTORIAL** button that resets `tutorialDone` and starts a tutorial run.
+- **How to Play**: controls keycap list + field guide covering Reality Shift, hazards & scoring, and the five power-ups, with a footer note about the first-run tutorial, `TAB` skip and Settings replay.
+- **HUD** (in-run): score, best/NEW BEST, distance chip, dimension pill (dimension + environment name) with environment progress bar, coin counter, pause button, active power-up badges with countdown rings, combo meter, Reality Shift energy bar with cost marker/status/HINTS, Phase Dash cooldown bar, key reminder pill for the first seconds, transition banner, and the guided-tutorial prompt panel / beacon / completion banner when a tutorial is active.
 - **Pause overlay**: Resume / Restart / Main Menu, quick stats, keyboard hints.
 - **Game Over**: score, NEW BEST badge, six stat tiles (distance, coins, prisms, near misses, best combo, shifts), highlighted new achievements and completed missions, Restart / Main Menu, run time.
 - **Toast notifications** for achievements and mission completion, drawn above panels.
@@ -112,9 +124,10 @@ Re-collecting a timed power-up refreshes it without exceeding its normal duratio
 
 ## 8. Quality / tooling
 
-- **154-check headless self-test** (`--self-test [--verbose]`) covering patterns, generation fairness, generator determinism, saves, missions, achievements, unlocks, power-ups, Reality Shift, collisions, player feel, content consistency and utilities.
-- **Unattended autoplay soak** (`--autoplay`): a heuristic bot navigates lanes, jumps, slides, dashes, shifts dimensions safely and restarts after death, while reporting per-run and cumulative statistics and FPS.
-- **Scripted screenshot tour** (`--tour`): visits all 11 screens/pages plus normal run, shift transition, shadow run, jump, slide, near-miss combo, pause and game over; reads back the 1280×720 render target for pixel-exact PNGs.
+- **163-check headless self-test** (`--self-test [--verbose]`) covering patterns, generation fairness, generator determinism, tutorial generator hooks, saves (including `tutorialDone`, v1 → v2 upgrade and legacy loading), missions, achievements, unlocks, power-ups, Reality Shift, collisions, player feel, content consistency and utilities.
+- **Guided-tutorial end-to-end test** (`--tutorial-test`): the ordinary bot (no god mode, no UI input) clears all five lessons on the real track, and the mode asserts no death, completion within 40 s, `tutorialDone` set and `tutorialDone=1` written to `save.dat`.
+- **Unattended autoplay soak** (`--autoplay`): a heuristic bot navigates lanes, jumps, slides, dashes, shifts dimensions safely and restarts after death, while reporting per-run and cumulative statistics and FPS. Runs in a hidden window with a 60 FPS frame timer.
+- **Scripted screenshot tour** (`--tour`): 17 captures — Home, Main Menu, Runners, Missions, Records, Settings, How to Play, tutorial prompt, tutorial completion banner, normal run, shift transition, shadow run, jump, slide, near-miss combo, pause and game over; reads back the 1280×720 render target for pixel-exact PNGs. Hidden window + 60 FPS frame timer pacing.
 - **Reproducible content pipeline**: `scripts/generate_textures.py` and `scripts/generate_audio.py` regenerate every texture and sound.
 - **Visual Studio 2022 solution** with Debug/Release x64 configurations and filters, plus a documented one-line MSBuild command.
 - **Documentation**: README, CONTROLS, FEATURES, TESTING, EXTENDING, third-party notices.

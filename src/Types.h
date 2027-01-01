@@ -191,7 +191,7 @@ struct SettingsData {
 };
 
 struct SaveData {
-    int version = 1;
+    int version = 2;
     int totalCoins = 0;         // spendable wallet
     int lifetimeCoins = 0;      // collected (achievement/missions)
     int selectedCharacter = 0;
@@ -205,6 +205,7 @@ struct SaveData {
     int totalPrisms = 0;
     int totalPowerups = 0;
     int bestCombo = 0;
+    bool tutorialDone = false;  // first-run guided tutorial shown once (replayable from Settings)
     int highestUnlockedEnv = 1; // 1..ENV_COUNT
     std::array<HighScoreEntry, HIGHSCORE_COUNT> highScores;
     SettingsData settings;
